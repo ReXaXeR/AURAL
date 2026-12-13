@@ -13,6 +13,7 @@ mod smoke;
 mod smtc;
 mod timeline;
 mod tray;
+mod taskbar;
 mod win32_overlay;
 
 fn main() {

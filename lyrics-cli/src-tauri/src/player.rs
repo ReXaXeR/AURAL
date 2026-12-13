@@ -28,7 +28,21 @@ use tokio::{
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 use windows::Win32::System::Console::AllocConsole;
 
-static TRAY: std::sync::OnceLock<mpsc::UnboundedSender<V>> = std::sync::OnceLock::new();
+pub(crate) static TRAY: std::sync::OnceLock<mpsc::UnboundedSender<V>> = std::sync::OnceLock::new();
+
+pub fn taskbar_action(index: usize) {
+    let command = match index {
+        0 => json!({"action":"seek","value":"-10"}),
+        1 => json!({"action":"prev"}),
+        2 => json!({"action":"toggle"}),
+        3 => json!({"action":"next"}),
+        4 => json!({"action":"seek","value":"10"}),
+        _ => return,
+    };
+    if let Some(tx) = TRAY.get() {
+        let _ = tx.send(command);
+    }
+}
 
 pub fn tray_hover(phase: &str) {
     if let Some(tx) = TRAY.get() {
@@ -902,6 +916,7 @@ fn ui(
     let mut dirty = true;
     let mut viewport = terminal::size()?;
     let mut frame = Instant::now();
+    let mut taskbar_state = None;
     let mut history_refresh = Instant::now();
     loop {
         // Keep the terminal scrollback from growing during long sessions.
@@ -914,7 +929,25 @@ fn ui(
         loop {
             match inbox.try_recv() {
                 Ok(d) => {
+                    let cover = d["event"] == "cover";
+                    let state = d["event"] == "state";
                     dirty |= screen.receive(d);
+                    if cover {
+                        let rgb = screen.disc.rgb.clone();
+                        let _ = app.run_on_main_thread(move || crate::taskbar::cover(rgb));
+                    }
+                    if state {
+                        let sample = &screen.now["sample"];
+                        let status = (
+                            sample["playing"] == true,
+                            s(&sample["title"]).to_owned(),
+                            s(&sample["artist"]).to_owned(),
+                        );
+                        if taskbar_state.as_ref() != Some(&status) {
+                            taskbar_state = Some(status.clone());
+                            let _ = app.run_on_main_thread(move || crate::taskbar::update(status));
+                        }
+                    }
                 }
                 Err(std::sync::mpsc::TryRecvError::Empty) => break,
                 Err(_) => {

@@ -876,7 +876,15 @@ fn ui(
     let mut dirty = true;
     let mut viewport = terminal::size()?;
     let mut frame = Instant::now();
+    let mut history_refresh = Instant::now();
     loop {
+        // Keep the terminal scrollback from growing during long sessions.
+        // Clearing the scrollback does not touch the playing track or selection.
+        if history_refresh.elapsed() >= Duration::from_secs(300) {
+            execute!(io::stdout(), Clear(ClearType::Purge), Clear(ClearType::All))?;
+            history_refresh = Instant::now();
+            dirty = true;
+        }
         loop {
             match inbox.try_recv() {
                 Ok(d) => {

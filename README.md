@@ -6,7 +6,7 @@
 
 [Скачать сборку для Windows](https://github.com/ReXaXeR/Lyrics-CLI/releases/latest) · [Инструкция](GUIDE.txt) · [Сборка из исходников](COMPILE.md)
 
-Распакуйте весь архив в одну папку и запустите `lyrics-cli.exe`. Для оверлея нужен Microsoft Edge WebView2 Runtime.
+Распакуйте весь архив в одну папку и запустите `lyrics-cli.exe`. Для оверлея нужен Microsoft Edge WebView2 Runtime. История строк терминала очищается каждые пять минут, при этом очередь и выбранная песня сохраняются.
 
 | Клавиша | Действие |
 | --- | --- |

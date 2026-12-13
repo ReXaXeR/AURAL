@@ -65,12 +65,19 @@ async function lastfm(key, t, n = 30) {
 
 const cache = new Map(); // ключ трека → { at, tracks }
 const TTL = 6 * 3600e3;
+const CACHE_MAX = 128;
+const CACHE_TRIM = 96;
 
 // Похожие на трек t. onYtId — сохранить найденный id YouTube, чтобы не искать снова
 async function similar(t, { lastfmKey = '', n = 40, onYtId, fresh = false } = {}) {
   const ck = trackKey(t) || t.id;
   const c = cache.get(ck);
-  if (c && !fresh && Date.now() - c.at < TTL) return c.tracks;
+  if (c && !fresh && Date.now() - c.at < TTL) {
+    cache.delete(ck);
+    cache.set(ck, c);
+    return c.tracks;
+  }
+  cache.delete(ck);
   const [yt, lf] = await Promise.allSettled([
     radioFor(t, n, onYtId),
     lastfm(lastfmKey, t),
@@ -88,6 +95,12 @@ async function similar(t, { lastfmKey = '', n = 40, onYtId, fresh = false } = {}
     }
   }
   cache.set(ck, { at: Date.now(), tracks: out });
+  if (cache.size > CACHE_MAX) {
+    for (const key of cache.keys()) {
+      if (cache.size <= CACHE_TRIM) break;
+      cache.delete(key);
+    }
+  }
   return out;
 }
 

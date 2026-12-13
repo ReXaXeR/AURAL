@@ -201,6 +201,17 @@ fn s(x: &V) -> &str {
 fn num(x: &V) -> usize {
     x.as_f64().unwrap_or(0.) as usize
 }
+fn visible_state_changed(old: &V, next: &V) -> bool {
+    const FIELDS: [&str; 7] = [
+        "id", "volume", "repeat", "shuffle", "wave", "loading", "count",
+    ];
+    const SAMPLE: [&str; 4] = ["playing", "title", "artist", "durationMs"];
+    FIELDS.iter().any(|key| old[*key] != next[*key])
+        || SAMPLE
+            .iter()
+            .any(|key| old["sample"][*key] != next["sample"][*key])
+        || num(&old["sample"]["positionMs"]) / 1000 != num(&next["sample"]["positionMs"]) / 1000
+}
 fn clock(t: usize) -> String {
     format!("{}:{:02}", t / 60, t % 60)
 }
@@ -419,7 +430,8 @@ impl Screen {
     fn len(&self) -> usize {
         self.rows["rows"].as_array().map_or(0, Vec::len)
     }
-    fn receive(&mut self, d: V) {
+    fn receive(&mut self, d: V) -> bool {
+        let mut redraw = true;
         match s(&d["event"]) {
             "spectrum" => {
                 if let Ok(v) = serde_json::from_value::<Vec<[Palette; 3]>>(d["colors"].clone()) {
@@ -439,6 +451,7 @@ impl Screen {
                 }
             }
             "state" => {
+                redraw = visible_state_changed(&self.now, &d);
                 self.disc.clock(&d["sample"]);
                 self.now = d;
             }
@@ -469,6 +482,7 @@ impl Screen {
             }
             _ => {}
         }
+        redraw
     }
     fn draw(&mut self) -> io::Result<()> {
         self.draw_to(terminal::size()?, io::stdout().lock())
@@ -889,8 +903,7 @@ fn ui(
         loop {
             match inbox.try_recv() {
                 Ok(d) => {
-                    screen.receive(d);
-                    dirty = true;
+                    dirty |= screen.receive(d);
                 }
                 Err(std::sync::mpsc::TryRecvError::Empty) => break,
                 Err(_) => {
@@ -1136,6 +1149,22 @@ fn ui(
 #[cfg(test)]
 mod record_tests {
     use super::*;
+    #[test]
+    fn state_repaints_only_when_visible_values_change() {
+        let mut screen = Screen::default();
+        let base = json!({"event":"state","id":"a","volume":50,"repeat":"off",
+            "shuffle":false,"wave":true,"loading":false,"count":3,
+            "sample":{"playing":true,"title":"Song","artist":"Artist",
+                "durationMs":180000,"positionMs":1100}});
+        assert!(screen.receive(base.clone()));
+        let mut next = base.clone();
+        next["sample"]["positionMs"] = json!(1800);
+        assert!(!screen.receive(next.clone()));
+        next["sample"]["positionMs"] = json!(2000);
+        assert!(screen.receive(next.clone()));
+        next["volume"] = json!(55);
+        assert!(screen.receive(next));
+    }
     #[test]
     fn theme_preview_is_reversible_and_commit_uses_the_selected_mode() {
         let mut screen = Screen::default();

@@ -3,7 +3,7 @@
 // thumbnail to the native views just once when the artwork changes.
 const turntable = (() => {
   const size=96, digits=Array.from({length:256},(_,i)=>i.toString(16).padStart(2,'0'));
-  let key='', current='', rgb='', generation=0, retryAt=0, failures=0;
+  let key='', current='', rgb='', generation=0, retryAt=0, failures=0, active=null;
   let show=localStorage.getItem('lyrics.disc')!=='off';
   const send=()=>lbx.terminal({event:'cover',id:current,rgb,show});
   function draw(img,title) {
@@ -31,11 +31,11 @@ const turntable = (() => {
     return parts.join('');
   }
   function update(t,playing){
-    document.body.classList.toggle('record-playing',playing);
-    document.body.classList.toggle('record-art',!!t?.thumb);
+    if (active!==playing) { document.body.classList.toggle('record-playing',playing); active=playing; }
     const id=t?.id||'', source=t?.thumb||'';
     const next=id+'\n'+source;
     if(next===key && (!retryAt || Date.now()<retryAt)) return;
+    document.body.classList.toggle('record-art',!!source);
     if(next!==key) failures=0;
     const seq=++generation;
     key=next; retryAt=0;

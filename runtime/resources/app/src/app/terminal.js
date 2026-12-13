@@ -1,4 +1,10 @@
 'use strict';
+function playlistPosition(query, length) {
+  const match=/^(?:[#№]\s*)?(\d+)$/u.exec(query.trim());
+  if (!match) return null;
+  const at=Number(match[1])-1;
+  return Number.isSafeInteger(at) && at>=0 && at<length ? at : -1;
+}
 window.lbxReady.then(() => {
   const emit = lbx.terminal;
   let focusRow=0;
@@ -129,6 +135,14 @@ window.lbxReady.then(() => {
       case 'input': {
         const q=value.trim();
         if (!q) return;
+        const position=mode==='playlist' ? playlistPosition(q,ids.length) : null;
+        if (position!==null) {
+          if (position<0)
+            return tell('В плейлисте '+ids.length+' треков · введите номер от 1 до '+ids.length);
+          focusRow=position;
+          refresh(true);
+          return tell('Песня №'+(position+1)+' · Enter для воспроизведения');
+        }
         if (/^lib:/i.test(q)) {
           const s=nrm(q.slice(4).trim());
           return page('result','В библиотеке',L.order.filter(k=>nrm(T(k)?.artist+' '+T(k)?.title).includes(s)));

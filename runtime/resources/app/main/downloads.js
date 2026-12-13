@@ -93,7 +93,8 @@ async function downloadTrack(id, signal) {
   const t = lib.data.tracks[id];
   // Поколение звука (lib/resolve.js soundGen): запись сменили, пока качали, — файл прежней в библиотеку не ставим
   let gen = R.soundGen(id);
-  const dir = OFF.roots(settings().musicDir).lib;
+  const {downloadDir,downloadFormat,musicDir}=settings();
+  const dir = downloadDir || OFF.roots(musicDir).lib;
   let last = 0;
   const onPct = pct => { if (pct - last >= 2 || pct === 100) { last = pct; send('dl:progress', { id, pct }); } };
   let cached = R.cacheFile(CACHE, id), fresh = false;
@@ -128,6 +129,16 @@ async function downloadTrack(id, signal) {
       const alt = await U.replaceUnavailable(id, kind); // тот же трек с YouTube — это и есть смена записи
       gen = R.soundGen(id);
       file = await R.download(t, alt, dir, onPct, { signal });
+    }
+  }
+  if (downloadFormat && downloadFormat!=='original' && !signal.aborted) {
+    try {
+      const cover = t.thumb ? await thumbFile(t.thumb).catch(()=>null) : null;
+      file = await R.convertDownload(file,downloadFormat,t,cover);
+    } catch(e) {
+      // This copy belongs to the current job. The playback cache is separate.
+      await fs.promises.unlink(file).catch(()=>{});
+      throw Error('Ошибка конвертации в '+downloadFormat.toUpperCase()+' · '+e.message);
     }
   }
   // Пока качали, трек удалили из библиотеки или сменили его запись («Выбрать другую») — файл не нужен (он наш: только
@@ -218,7 +229,7 @@ function syncFoldersSoon() {
 }
 ipcMain.handle('offline:pause', (_e, paused) => { lib.setSettings({ offlinePaused: !!paused }); if (!paused) scheduleOffline(0); offlineStatus(); return !!paused; });
 ipcMain.handle('offline:status', () => { offlineStatus(); return true; });
-ipcMain.handle('offline:open', () => { const r = OFF.roots(settings().musicDir).root; fs.mkdirSync(r, { recursive: true }); return shell.openPath(r); });
+ipcMain.handle('offline:open', () => { const r = settings().downloadDir || OFF.roots(settings().musicDir).root; fs.mkdirSync(r, { recursive: true }); return shell.openPath(r); });
 
 // ── Кэш онлайн-прослушивания ──
 ipcMain.handle('cache:ids', () => {

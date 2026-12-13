@@ -28,6 +28,14 @@ use tokio::{
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 use windows::Win32::System::Console::AllocConsole;
 
+static TRAY: std::sync::OnceLock<mpsc::UnboundedSender<V>> = std::sync::OnceLock::new();
+
+pub fn tray_hover(phase: &str) {
+    if let Some(tx) = TRAY.get() {
+        let _ = tx.send(json!({"action":"trayHover","phase":phase}));
+    }
+}
+
 pub struct Player {
     pub media: watch::Receiver<crate::smtc::MediaSnapshot>,
     pub remote: crate::smtc::Remote,
@@ -53,6 +61,7 @@ pub fn start(app: AppHandle) {
     }
     thread::spawn(move || {
         let (tx, rx) = mpsc::unbounded_channel();
+        let _ = TRAY.set(tx.clone());
         let (out, inbox) = std::sync::mpsc::channel();
         let controller = sender.clone();
         let reply = tx.clone();
@@ -651,7 +660,7 @@ impl Screen {
             "L A E       Лайк / сохранить / в очередь",
             "P D         Добавить в плейлист / скачать",
             "S R W       Перемешать / повтор / автоволна",
-            "O           Показать или скрыть текст",
+            "O           Оверлей · глобально Ctrl+Alt+H",
             "Q           Выйти из плеера",
             "Поиск       yt: YouTube   sc: SoundCloud",
             "            text: по словам   lib: в библиотеке",

@@ -93,7 +93,18 @@ function renderPreferences(){
   toggle('likedOffline','Хранить любимые треки на диске');
   toggle('offlineFolders','Папки для плейлистов');
   toggle('offlinePaused','Приостановить скачивание');
-  hint(v.musicDir);btn('Выбрать папку музыки',()=>action('directory'));
+  elem('h3',f,'Новые загрузки');
+  const dir=hint(v.downloadDir||prefs.defaultDir);
+  dir.style.overflowWrap='anywhere';
+  btn('Выбрать папку загрузок',async()=>{
+    const path=await rpc('chooseDownload');
+    if(path){dir.textContent=path;set('downloadDir',path);}
+  });
+  btn('Вернуть папку по умолчанию',()=>{dir.textContent=prefs.defaultDir;set('downloadDir','');});
+  select('downloadFormat','Формат файла',{original:'Исходный',mp3:'MP3 · 320 кбит/с',m4a:'M4A · AAC',opus:'Opus',flac:'FLAC',wav:'WAV'});
+  hint('Изменения действуют для новых файлов. FLAC и WAV занимают больше места и не повышают качество исходника.');
+  hint('Папка библиотеки и плейлистов · '+v.musicDir);
+  btn('Выбрать папку библиотеки',()=>action('directory'));
   range('cacheLimitMb','Кэш, МБ',256,10240,256);
   btn('Очистить кэш · '+Math.round(prefs.cache/1048576)+' МБ',()=>{if(confirm('Очистить кэш прослушивания?'))return action('clearCache');});
  }else if(category===4){
@@ -112,6 +123,7 @@ function renderPreferences(){
   btn('Подключение Spotify',()=>$('spTab').click());
  }else if(category===6){
   toggle('hotkeysOn','Глобальные сочетания');
+  hint('Ctrl+Alt+H переключает оверлей.');
   hint('Введите сочетание в формате Ctrl+Alt+Up. Очистите поле для отключения. Запись нажатием доступна по F7.');
   for(const a of prefs.bindings.list){
     const l=elem('label',f,null,'setting');

@@ -1,5 +1,5 @@
 use tauri::menu::{Menu, MenuItem};
-use tauri::tray::TrayIconBuilder;
+use tauri::tray::{TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager};
 
 use crate::app::{show_settings, Message, Services};
@@ -24,7 +24,12 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
     let sender = app.state::<Services>().sender.clone();
     TrayIconBuilder::with_id("lyrics-cli")
         .icon(tauri::include_image!("icons/icon.png"))
-        .tooltip("lyrics-cli · Alt+L · Ctrl+Alt+H")
+        .on_tray_icon_event(|_, event| match event {
+            TrayIconEvent::Enter { .. } => crate::player::tray_hover("enter"),
+            TrayIconEvent::Leave { .. } => crate::player::tray_hover("leave"),
+            TrayIconEvent::Click { .. } => crate::player::tray_hover("close"),
+            _ => {}
+        })
         .menu(&menu)
         .on_menu_event(move |app, event| {
             let message = match event.id().as_ref() {

@@ -884,4 +884,24 @@ async function tag(file, coverSrc, t) {
   } finally { fs.rmSync(tmpDir, { recursive: true, force: true }); }
 }
 
-module.exports = { resolveSpotify, setPlaylistReader: fn => { playlistReader=fn; }, connErr, libraryName, _ownFile: ownFile, _reserved: reserved, commitFile, sweepStaging, useFetch, directFailed, directWorked, directToFile, httpToFile, m4aToFile, isYT, withEnd, forgetListing, plainTitle, findOnYouTubeAll, keepDirect, hasDirect, isDown, resetDown, ytSearchResult, searchYouTube, searchSoundCloud, scSearchResult, LONGFORM, onError, selfUpdate, unavailableKind, probe, youtubeCandidates, findOnYouTube, isSC, saveFromCache, humanError, run, trackFromInfo, splitTitle, tag, forgetDirect, resolve, ensureUrl, directUrl, fetchToCache, cacheFile, trimCache, soundGen, dropCached, staleErr, download, idOf, YTDLP };
+// Only accepts a freshly downloaded library copy, never a playback cache file.
+async function convertDownload(file,format,track,cover) {
+  const codecs = new Map([
+    ['mp3',['libmp3lame','-b:a','320k']], ['m4a',['aac','-b:a','256k']],
+    ['opus',['libopus','-b:a','160k']], ['flac',['flac']], ['wav',['pcm_s16le']]
+  ]);
+  const codec=codecs.get(format);
+  if (!codec || path.extname(file).toLowerCase()==='.'+format) return file;
+  const stage=fs.mkdtempSync(path.join(path.dirname(file),'.lyrics-convert-'));
+  const tmp=path.join(stage,'audio.'+format);
+  const target=file.slice(0,-path.extname(file).length)+'.'+format;
+  try {
+    await ff(['-nostdin','-i',file,'-map','0:a:0','-vn','-map_metadata','0','-c:a',...codec,tmp],600000);
+    if (cover && format!=='wav') await tag(tmp,cover,track).catch(()=>{});
+    await fs.promises.copyFile(tmp,target,fs.constants.COPYFILE_EXCL);
+    await fs.promises.unlink(file);
+    return target;
+  } finally { fs.rmSync(stage,{recursive:true,force:true}); }
+}
+
+module.exports = { convertDownload, resolveSpotify, setPlaylistReader: fn => { playlistReader=fn; }, connErr, libraryName, _ownFile: ownFile, _reserved: reserved, commitFile, sweepStaging, useFetch, directFailed, directWorked, directToFile, httpToFile, m4aToFile, isYT, withEnd, forgetListing, plainTitle, findOnYouTubeAll, keepDirect, hasDirect, isDown, resetDown, ytSearchResult, searchYouTube, searchSoundCloud, scSearchResult, LONGFORM, onError, selfUpdate, unavailableKind, probe, youtubeCandidates, findOnYouTube, isSC, saveFromCache, humanError, run, trackFromInfo, splitTitle, tag, forgetDirect, resolve, ensureUrl, directUrl, fetchToCache, cacheFile, trimCache, soundGen, dropCached, staleErr, download, idOf, YTDLP };

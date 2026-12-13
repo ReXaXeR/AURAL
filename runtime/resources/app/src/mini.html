@@ -1,0 +1,26 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'">
+<title>Lyrics CLI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#16151d;color:#faf9ff;font:14px 'Segoe UI',sans-serif;user-select:none;padding:0 16px;border:1px solid #413b50;height:100vh;overflow:hidden}
+header,section,footer,.timeline{display:flex;align-items:center}header{height:35px;gap:7px;font-weight:600;font-size:12px;color:#c6b7ed}
+header img{width:18px;border-radius:5px}button{display:grid;place-items:center;background:none;border:0;color:inherit;width:38px;height:38px;border-radius:50%;cursor:pointer}
+button:hover{background:#353144;color:white}button:active{transform:scale(.92)}header button{margin-left:auto;width:26px;height:26px;font-size:20px}
+section{gap:14px;height:74px}canvas{width:68px;height:68px;border-radius:10px;background:center/cover url(icon.png)}
+article{min-width:0}strong,small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}strong{font-size:16px}small{margin-top:4px;font-size:13px;color:#b9b5c7}
+.timeline{gap:9px;height:31px;font-size:11px;color:#bbb7c8;font-variant-numeric:tabular-nums}
+progress{flex:1;height:4px;border:none;appearance:none}progress::-webkit-progress-bar{background:#403b4d;border-radius:4px}progress::-webkit-progress-value{background:#b59afa;border-radius:4px}
+footer{height:55px;justify-content:space-evenly}
+svg{width:22px;height:22px;fill:currentColor}#toggle{background:#b79cff;color:#151220;width:44px;height:44px}#toggle:hover{background:#cab8ff}
+.skip{font:bold 11px 'Segoe UI';position:relative}.skip svg{position:absolute;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+</style></head><body>
+<header><img src="icon-32.png">Lyrics CLI<button id="close" title="Скрыть">×</button></header>
+<section><canvas width="96" height="96"></canvas><article><strong>Выберите трек</strong><small></small></article></section>
+<div class="timeline"><span id="time">0:00</span><progress max="1" value="0"></progress><span id="end">0:00</span></div>
+<footer>
+<button id="prev" title="Предыдущий трек"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zm13 0L8 12l10 7z"/></svg></button>
+<button id="back" class="skip" title="Назад на 10 секунд"><svg viewBox="0 0 24 24"><path d="M4 8a9 9 0 1 1 0 9M4 3v5h5"/></svg>10</button>
+<button id="toggle" title="Играть"><svg viewBox="0 0 24 24"><path d="M7 3v18l14-9z"/></svg></button>
+<button id="forward" class="skip" title="Вперёд на 10 секунд"><svg viewBox="0 0 24 24"><path d="M20 8a9 9 0 1 0 0 9M20 3v5h-5"/></svg>10</button>
+<button id="next" title="Следующий трек"><svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM6 5l10 7-10 7z"/></svg></button>
+</footer><script src="mini.js"></script></body></html>

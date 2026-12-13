@@ -49,6 +49,7 @@ async function extractCover(track){
 
 exports.connect = function(win) {
   const browser=require('./browser');
+  const mini=require('./mini');
   const net = require('node:net');
   const server = net.createServer();
   const queued = [];
@@ -65,6 +66,7 @@ exports.connect = function(win) {
   server.on('error',quit);
   ipcMain.on('terminal:out',(e,d)=>{
     if (e.sender !== win.webContents || !d) return;
+    if(d.event==='state'||d.event==='cover')mini.update(d);
     out(d);
     if (d.event==='state' && d.id?.startsWith('local_') && !checked.has(d.id)){
       checked.add(d.id);
@@ -86,6 +88,7 @@ exports.connect = function(win) {
     input.on('line',async line=>{
       try {
         const msg=JSON.parse(line);
+        if (msg.action==='trayHover')return mini.hover(msg.phase);
         if (msg.action==='exit') return quit();
         if(['import','spotify','settings'].includes(msg.action)){
           await browser.open(msg.action);

@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DEFAULT_SETTINGS = {
+  downloadDir: '', downloadFormat: 'original',
   musicDir: '',          // заполняется в main.js (~/Музыка)
   cacheLimitMb: 2048,
   // Оформление — как на телефоне: тема light | dark | black, цвет (neon, ocean, mint, sun, rose, ruby, mono или custom + оттенок),

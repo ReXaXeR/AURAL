@@ -156,6 +156,8 @@ function cleanSettings(patch) {
     if (SETTINGS_OK.has(k)) p[k] = patch[k]; else console.warn('settings:set: такой настройки нет —', k);
   }
   if ('musicDir' in p && !(typeof p.musicDir === 'string' && (p.musicDir === '' || path.isAbsolute(p.musicDir)))) delete p.musicDir;
+  if ('downloadFormat' in p && !['original','mp3','m4a','opus','flac','wav'].includes(p.downloadFormat)) delete p.downloadFormat;
+  if ('downloadDir' in p && !(typeof p.downloadDir==='string' && (!p.downloadDir || path.isAbsolute(p.downloadDir)))) delete p.downloadDir;
   if ('bgImage' in p && !(p.bgImage === '' || (typeof p.bgImage === 'string' && path.isAbsolute(p.bgImage) && /\.(jpe?g|png|webp|gif)$/i.test(p.bgImage)))) delete p.bgImage;
   if ('profileAva' in p && !(p.profileAva === '' || (typeof p.profileAva === 'string' && p.profileAva.length < 4e6 && AVA_RE.test(p.profileAva)))) delete p.profileAva;
   if ('profileName' in p) p.profileName = str(p.profileName, 40);
@@ -181,8 +183,9 @@ ipcMain.handle('settings:set', (_e, raw) => {
   if ('follows' in patch) require('./releases').soon(); // подписались — его свежие релизы сразу в ленту
   return s;
 });
-ipcMain.handle('dialog:dir', async () => {
-  const r = await dialog.showOpenDialog(S.win, { properties: ['openDirectory', 'createDirectory'], defaultPath: settings().musicDir });
+ipcMain.handle('dialog:dir', async e => {
+  const options={ properties: ['openDirectory','createDirectory'], defaultPath: (e.browser && settings().downloadDir)||settings().musicDir };
+  const r = e.browser ? await dialog.showOpenDialog(options) : await dialog.showOpenDialog(S.win,options);
   return r.canceled ? null : r.filePaths[0];
 });
 ipcMain.handle('dialog:image', async () => {

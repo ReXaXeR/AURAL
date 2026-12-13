@@ -2,10 +2,10 @@
 const {settings,send,HANDLERS,S}=require('./core');
 const HK=require('../src/hotkeys');
 const flags='syncMusic syncWeb wave preloadNext gameMode gameNoGpu shazamAuto lyricsTranslate autoDownload likedOffline offlineFolders offlinePaused discord hotkeysOn releasesNotify lookCover phoneServer'.split(' ');
-const choices={lookMode:['dark','light','black'],lookTheme:['neon','ocean','mint','sun','rose','ruby','mono','custom'],searchSource:['yt','sc'],accentWhere:['all','main','mono']};
+const choices={downloadFormat:['original','mp3','m4a','opus','flac','wav'],lookMode:['dark','light','black'],lookTheme:['neon','ocean','mint','sun','rose','ruby','mono','custom'],searchSource:['yt','sc'],accentWhere:['all','main','mono']};
 const ranges={speed:[.5,2],bass:[0,15],reverb:[0,1],crossfade:[0,12],eightDRate:[.03,.5]};
 const strings=['profileName','lastfmKey','acoustidKey','discordId'];
-const keys=[...flags,...Object.keys(choices),...strings,'fx','lookHue','cacheLimitMb','musicDir','hotkeys','fxPresets'];
+const keys=[...flags,...Object.keys(choices),...strings,'fx','lookHue','cacheLimitMb','musicDir','downloadDir','hotkeys','fxPresets'];
 function clean(a){
  const p={};
  for(const k of flags)if(typeof a[k]==='boolean')p[k]=a[k];
@@ -36,7 +36,20 @@ async function request(tab,name,a){
  }
  switch(name){
   case 'preferences':break;
-  case 'configure':await apply(clean(a));break;
+  case 'configure':{
+    const p=clean(a);
+    if(a.downloadDir==='')p.downloadDir='';
+    else if(a.downloadDir){
+      if(a.downloadDir!==tab.chosenDir)throw Error('Выберите папку ещё раз');
+      p.downloadDir=tab.chosenDir;
+    }
+    await apply(p);delete tab.chosenDir;break;
+  }
+  case 'chooseDownload':{
+    const dir=await call('dialog:dir');
+    if(dir)tab.chosenDir=dir;
+    return dir;
+  }
   case 'directory':{const dir=await call('dialog:dir');if(dir)await apply({musicDir:dir});break;}
   case 'clearCache':await call('cache:clear');break;
   case 'disconnect':await call('phone:forget',String(a.id));break;
@@ -52,6 +65,6 @@ async function request(tab,name,a){
  }
  const s={syncMusic:true,syncWeb:true,...settings()};
  const phone=await call('phone:status');
- return {values:Object.fromEntries(keys.map(k=>[k,s[k]])),bindings:await call('hotkeys:get'),phone:{urls:phone.urls,devices:(phone.devices||[]).map(d=>({id:d.id,name:d.name}))},cache:await call('cache:size')};
+ return {defaultDir:require("../lib/offline").roots(s.musicDir).lib,values:Object.fromEntries(keys.map(k=>[k,s[k]])),bindings:await call('hotkeys:get'),phone:{urls:phone.urls,devices:(phone.devices||[]).map(d=>({id:d.id,name:d.name}))},cache:await call('cache:size')};
 }
 module.exports={request,clean};

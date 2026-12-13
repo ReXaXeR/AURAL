@@ -488,6 +488,8 @@ impl Screen {
         self.draw_to(terminal::size()?, io::stdout().lock())
     }
     fn draw_to(&mut self, (cw, ch): (u16, u16), mut out: impl Write) -> io::Result<()> {
+        // Selection and theme previews need RGB even when the launcher sets NO_COLOR.
+        crossterm::style::force_color_output(true);
         let (w, h) = (usize::from(cw), usize::from(ch));
         self.disc.geometry = None;
         if w < 48 || h < 15 {
@@ -1149,6 +1151,25 @@ fn ui(
 #[cfg(test)]
 mod record_tests {
     use super::*;
+    #[test]
+    fn preview_draws_both_theme_background_and_selected_row() {
+        let mut screen = Screen::default();
+        let mut palette = Palette::default();
+        palette.bg = [11, 22, 33];
+        palette.accent = [44, 55, 66];
+        screen.themes.list.push(OptionRow {
+            id: "test".into(),
+            name: "Test".into(),
+            colors: [palette; 3],
+        });
+        screen.preview = Some(screen.saved());
+        let mut frame = Vec::new();
+        screen.draw_to((100, 30), &mut frame).unwrap();
+        let frame = String::from_utf8(frame).unwrap();
+        assert!(frame.contains("\x1b[48;2;11;22;33m"));
+        assert!(frame.contains("\x1b[48;2;44;55;66m"));
+        assert!(frame.contains("\x1b[38;2;44;55;66m"));
+    }
     #[test]
     fn state_repaints_only_when_visible_values_change() {
         let mut screen = Screen::default();

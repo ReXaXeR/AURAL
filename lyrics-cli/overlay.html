@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Оверлей · lyrics-cli</title>
+  <link rel="stylesheet" href="/src/overlay/overlay.css" />
+  <script type="module" src="/src/overlay/main.ts"></script>
+</head>
+<body>
+  <div id="record" hidden aria-hidden="true"><canvas width="96" height="96"></canvas></div>
+  <div id="surface" aria-hidden="true"></div>
+  <button class="zone" hidden>⠿ Область 1</button>
+  <button class="zone" hidden>⠿ Область 2</button>
+  <div id="edit-controls" hidden>
+    <button id="move" type="button">Другой монитор</button><button id="reset" type="button">Сбросить</button>
+    <button id="cancel" type="button">Отмена</button>
+    <button id="done" type="button">Готово</button>
+  </div>
+</body>
+</html>

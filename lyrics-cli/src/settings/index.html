@@ -1,0 +1,145 @@
+<main>
+  <header class="page-header">
+    <div class="brand">
+      <span class="prompt" aria-hidden="true">›</span>
+      <h1>lyrics-cli</h1>
+      <span class="version-tag">v0.1.0</span>
+    </div>
+    <div class="header-actions">
+      <span id="overlay-pill" class="live-pill" data-active="true">Оверлей вкл</span>
+      <button id="toggle" type="button" class="primary" disabled>Скрыть оверлей</button>
+    </div>
+  </header>
+
+  <section class="card hero-card" aria-labelledby="now-playing">
+    <div class="card-head">
+      <h2 id="now-playing">Сейчас играет</h2>
+      <span id="browser-bridge" class="status-badge" role="status" hidden>● Синхронизация</span>
+    </div>
+
+    <div class="track-heading">
+      <span id="cover-color" class="swatch" role="img" aria-label="Цвет обложки недоступен"></span>
+      <div class="track-meta">
+        <p id="track" class="track-label">Ожидание трека</p>
+        <p id="media" class="hint">Подключение к SMTC…</p>
+      </div>
+      <time id="position" class="clock">—</time>
+    </div>
+
+    <div id="fallback-timer" class="fallback-bar" hidden>
+      <span class="hint">Локальный таймер</span>
+      <div class="actions" role="group" aria-label="Локальный таймер">
+        <button id="restart-timer" type="button" disabled>С начала</button>
+        <button id="seek-back" type="button" aria-label="Назад на 5 секунд" disabled>−5 с</button>
+        <button id="seek-forward" type="button" aria-label="Вперёд на 5 секунд" disabled>+5 с</button>
+      </div>
+    </div>
+
+    <div class="controls-grid">
+      <label class="field" for="source">
+        <span>Источник плеера</span>
+        <select id="source" disabled><option value="">Авто</option></select>
+      </label>
+
+      <div class="timing">
+        <span id="shift" class="mono-muted">Сдвиг 0 мс</span>
+        <div class="actions">
+          <button id="shift-back" type="button" title="Ctrl+Alt+←" disabled>−100 мс</button>
+          <button id="shift-reset" type="button" disabled>Сброс</button>
+          <button id="shift-forward" type="button" title="Ctrl+Alt+→" disabled>+100 мс</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="lyrics-heading">
+    <div class="card-head">
+      <h2 id="lyrics-heading">Текст песни</h2>
+      <p id="lyrics-status" class="lyrics-pill" role="status">Ожидание трека</p>
+    </div>
+
+    <div class="actions">
+      <button id="attach" type="button" class="primary" disabled>Прикрепить .lrc</button>
+      <button id="detach" type="button" disabled>Снять привязку</button>
+      <button id="retry" type="button" disabled>Повторить поиск</button>
+    </div>
+
+    <form id="search-form" class="subsection">
+      <label for="query">Ручной поиск текста (LRCLIB)</label>
+      <div class="input-row">
+        <input id="query" type="search" placeholder="Артист — название песни" maxlength="512" required />
+        <button id="search" type="submit" disabled>Найти</button>
+      </div>
+      <p id="search-status" class="hint" role="status"></p>
+      <ul id="results" class="item-list" aria-label="Результаты поиска"></ul>
+    </form>
+
+    <form id="folder-form" class="subsection">
+      <label for="folder">Локальные папки с .lrc</label>
+      <ul id="folders" class="item-list" aria-label="Папки с .lrc"></ul>
+      <div class="input-row">
+        <input id="folder" type="text" placeholder="C:\Music\Lyrics" aria-label="Полный путь к папке .lrc" autocomplete="off" required />
+        <button id="add-folder" type="submit" disabled>Добавить</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="appearance-heading">
+    <h2 id="appearance-heading">Внешний вид и система</h2>
+
+    <div class="sliders">
+      <label class="slider" for="scale">
+        <span>Масштаб текста</span><output id="scale-value" for="scale">100%</output>
+        <input id="scale" type="range" min="70" max="160" value="100" disabled />
+      </label>
+      <label class="slider" for="opacity">
+        <span>Прозрачность</span><output id="opacity-value" for="opacity">100%</output>
+        <input id="opacity" type="range" min="30" max="100" value="100" disabled />
+      </label>
+    </div>
+
+    <label class="check switch-row">
+      <input id="autostart" type="checkbox" disabled />
+      <span>Запускать свернутым в трей вместе с Windows</span>
+    </label>
+
+    <div class="hotkeys-bar" aria-label="Горячие клавиши">
+      <span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>O</kbd> оверлей</span>
+      <span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> сдвиг ±100 мс</span>
+      <span><kbd>Alt</kbd>+<kbd>L</kbd> зоны</span>
+    </div>
+  </section>
+
+  <details id="diagnostics" class="card">
+    <summary>Расширенные настройки и диагностика</summary>
+
+    <div class="advanced-controls">
+      <label class="field" for="renderer">
+        <span>Рендерер</span>
+        <select id="renderer" disabled>
+          <option value="webgl2">WebGL2 (рекомендуется)</option>
+          <option value="canvas2d">Canvas2D (совместимый)</option>
+        </select>
+      </label>
+      <div class="actions zones">
+        <button id="edit" type="button" disabled>Редактировать зоны</button>
+        <label class="check inline-check"><input id="demo" type="checkbox" disabled /> Демо-режим</label>
+        <label class="check inline-check"><input id="follow" type="checkbox" disabled /> Пауза демо с плеером</label>
+      </div>
+    </div>
+
+    <p id="warnings" role="status"></p>
+    <dl id="metrics"></dl>
+    <h3>Сессии и трасса SMTC</h3>
+    <ul id="sessions" class="item-list"></ul>
+    <pre id="trace"></pre>
+    <h3>Проверка LRCLIB</h3>
+    <div class="actions">
+      <button id="lrclib" type="button" disabled>Проверить текущий трек</button>
+      <button id="sample" type="button" disabled>Проверить пример</button>
+    </div>
+    <pre id="lookup" aria-live="polite"></pre>
+  </details>
+
+  <p id="action-error" role="alert" hidden></p>
+</main>

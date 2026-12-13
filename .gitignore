@@ -1,0 +1,10 @@
+node_modules/
+target/
+dist/
+runtime/resources/app/bin/
+*.xpi
+*.log
+.env*
+*.pem
+*.key
+__pycache__/

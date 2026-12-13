@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Импорт музыки · Lyrics CLI</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/import.css">
+<script defer src="/import.js"></script>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 6H8a6 6 0 0 0 0 12h2m4 0h2a6 6 0 0 0 0-12h-2M8 12h8"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6"/></symbol>
+<symbol id="saveIcon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14m0 3h.01"/></symbol>
+<symbol id="wave" viewBox="0 0 32 32"><path d="M2 14v5m7-12v17m7-21v26m7-20v14m7-10v6" stroke-width="3.8"/></symbol>
+</defs></svg>
+<header><div class="bar">
+<div class="brand"><svg><use href="#wave"/></svg>Lyrics<span>CLI</span></div>
+<nav class="seg"><button id="mainTab" aria-pressed="true">Импорт музыки</button><button id="spTab">Аккаунт Spotify</button><button id="settingsTab">Настройки</button></nav>
+<button id="helpBtn"><svg><use href="#help"/></svg>Как это работает?</button>
+</div></header>
+<div id="preferences" hidden>
+<section><h1>Настройки <span>CLI</span></h1><div id="categories"></div>
+<p>Музыка играет в терминале. Для размещения текста нажмите Alt+L и перетащите каждую область. Для настроек оверлея нажмите F6.</p></section>
+<section><h2 id="sectionTitle"></h2><div id="fields"></div><button id="apply" class="primary wide">Сохранить</button><p id="prefStatus" role="status"></p></section>
+</div>
+<main>
+<section>
+<div id="direct">
+<h1>Музыка в <span>CLI</span></h1>
+<div class="seg"><button id="linkTab" aria-pressed="true"><svg><use href="#link"/></svg>Ссылка</button><button id="fileTab"><svg><use href="#file"/></svg>Файл</button></div>
+<form id="urlForm">
+<input type="text" id="url" aria-label="Ссылка на трек или плейлист" placeholder="Ссылка на трек или плейлист" spellcheck="false" autocomplete="off" maxlength="8192" required>
+<button class="soft wide" type="submit">Загрузить список</button>
+</form>
+<div id="files" hidden>
+<h2>Выберите источник</h2>
+<button class="soft wide" id="archive">Архив Spotify · ZIP или JSON</button>
+<button class="soft wide" id="playlistFile">Плейлист Linkbox · .linkbox или JSON</button>
+<p>Выберите файл в открывшемся окне Windows. Импорт начнётся сразу после выбора.</p>
+</div>
+<div id="options">
+<hr>
+<h2>Настройки импорта</h2>
+<label class="row">Сохранить как плейлист<input type="checkbox" class="switch" id="asList" checked></label>
+<input type="text" id="title" aria-label="Название плейлиста" placeholder="Название плейлиста" maxlength="180">
+<label class="row">Только новые треки<input type="checkbox" class="switch" id="fresh"></label>
+<label class="row">Сохранять повторы<input type="checkbox" class="switch" id="repeats" checked></label>
+</div>
+</div>
+<div id="spotify" hidden>
+<h1>Аккаунт <span>Spotify</span></h1>
+<div id="loginForm">
+<label for="client">Client ID</label><input id="client" type="text" maxlength="32" placeholder="32 символа из Spotify" autocomplete="off" spellcheck="false">
+<button class="primary wide" id="login">Войти через Spotify ↗</button>
+<hr><h2>Как подключиться</h2>
+<p>Создайте приложение с Web API в <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noreferrer">Spotify Dashboard ↗</a>. Добавьте этот адрес в Redirect URIs и сохраните настройки.</p>
+<button id="copy" class="soft wide" title="Скопировать адрес"></button>
+<p>Вставьте Client ID выше. После входа в Spotify вернитесь в эту вкладку и выберите плейлисты.</p>
+<button class="wide" id="goFile">Импортировать архив без входа →</button>
+</div>
+<div id="signed" hidden><strong id="user"></strong><button class="soft wide" id="reload">Обновить список</button><button class="wide" id="logout">Отключить Spotify</button></div>
+</div>
+<button class="primary wide" id="save" disabled><svg><use href="#saveIcon"/></svg><b>Импортировать</b></button>
+<p role="status" id="result"></p>
+</section>
+<section id="preview">
+<div class="row"><label><input type="checkbox" id="all" disabled> <strong id="heading">Предпросмотр</strong></label><button id="example">Пример списка</button></div>
+<div id="board">
+<div id="sleeve" aria-hidden="true">
+<div class="record"><div class="sticker"><svg><use href="#wave"/></svg><i></i></div></div>
+</div>
+<div id="tracks" hidden></div>
+</div>
+<div class="row caption"><strong id="count">Выбрано 0 из 0</strong><small id="length">0 мин</small></div>
+<progress value="0" max="1" aria-label="Прогресс импорта"></progress>
+<p id="note">После импорта откройте библиотеку клавишей <kbd>1</kbd> или плейлисты клавишей <kbd>3</kbd> в терминале.</p>
+</section>
+</main>
+<dialog id="helpDialog"><h2>Импорт музыки</h2>
+<p>Вставьте ссылку на плейлист Spotify, YouTube или SoundCloud. Нажмите «Загрузить список» и отметьте нужные записи. Нажатие «Импортировать» сохранит их в библиотеку.</p>
+<p>Полный повторный импорт ссылки обновит плейлист. Если выбрана только часть записей, для них создаётся отдельный список.</p>
+<p>Во вкладке Spotify можно перенести любимые треки и плейлисты аккаунта. Через «Файл» можно импортировать архив Spotify или плейлист Linkbox.</p>
+<p>Spotify предоставляет названия песен. Подходящую аудиозапись плеер ищет на YouTube. Включайте музыку в терминале клавишей Enter.</p>
+<button id="close" class="primary wide">Понятно</button></dialog>
+<script defer src="/preferences.js"></script></body></html>

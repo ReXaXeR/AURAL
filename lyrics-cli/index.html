@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Настройки · lyrics-cli</title>
+  <link rel="stylesheet" href="/src/settings/settings.css" />
+  <script type="module" src="/src/settings/main.ts"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>lyrics-cli</h1>
+      <p>Проверка оверлея и синхронизации Windows</p>
+    </header>
+    <section>
+      <h2>Оверлей</h2>
+      <div class="actions">
+        <button id="demo" class="primary" type="button" disabled>Запустить демо</button>
+        <button id="toggle" type="button" disabled>Скрыть</button>
+        <button id="edit" type="button" disabled>Настроить положение</button>
+      </div>
+      <div class="options">
+        <label><input id="follow" type="checkbox" disabled /> Останавливать демо при паузе плеера</label>
+        <label>Рендерер
+          <select id="renderer" disabled>
+            <option value="webgl2">WebGL2</option>
+            <option value="canvas2d">Canvas 2D</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint"><kbd>Alt</kbd> + <kbd>L</kbd> — настройка положения · <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>H</kbd> — видимость</p>
+    </section>
+    <section>
+      <h2>Сессии SMTC</h2>
+      <p id="media" role="status">Подключение к SMTC…</p>
+      <ul id="sessions"></ul>
+      <details>
+        <summary>Трасса последних событий</summary>
+        <pre id="trace"></pre>
+      </details>
+    </section>
+    <section>
+      <h2>Диагностика окна</h2>
+      <dl id="diagnostics"></dl>
+      <p id="warnings" role="status"></p>
+    </section>
+    <section>
+      <h2>LRCLIB</h2>
+      <p class="hint">Проверка отправит LRCLIB название, артиста, альбом и длительность текущего трека или тестовый запрос.</p>
+      <div class="actions">
+        <button id="lrclib" type="button" disabled>Проверить текущий трек</button>
+        <button id="sample" type="button" disabled>Проверить пример</button>
+      </div>
+      <pre id="lookup" aria-live="polite"></pre>
+    </section>
+  </main>
+</body>
+</html>

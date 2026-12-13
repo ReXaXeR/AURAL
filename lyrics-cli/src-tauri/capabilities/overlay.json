@@ -1,0 +1,5 @@
+{
+  "identifier": "overlay",
+  "windows": ["overlay"],
+  "permissions": ["allow-subscribe-overlay", "allow-overlay-ready", "allow-overlay-metrics", "allow-overlay-edit"]
+}

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Linkbox</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg"><i></i><i></i></div>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6l9 6-9 6zM16.5 6H19v12h-2.5z" fill="currentColor"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 6l-9 6 9 6zM5 6h2.5v12H5z" fill="currentColor"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3.5c2 0 3 1 4.2 2.8l1.6 2.4C14.5 14 15.5 17 18 17h2M4 17h3.5c1.4 0 2.3-.6 3.1-1.6M14.3 8.6C15 7.6 16 7 18 7h2M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M5 11V9.5A2.5 2.5 0 0 1 7.5 7H19M16.5 4.5 19 7l-2.5 2.5M19 13v1.5a2.5 2.5 0 0 1-2.5 2.5H5M7.5 19.5 5 17l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-heart-f" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10C19.5 15.4 12 20 12 20z" fill="currentColor"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4.5v10.5M7.5 10.5 12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z" fill="currentColor"/><path d="m15.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6.5h12M4 11.5h12M4 16.5h7M16 14v6l4.5-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lib" viewBox="0 0 24 24"><path d="M5 4.5v15M9.5 4.5v15M14 5l4.5 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-disk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-fx" viewBox="0 0 24 24"><path d="M6 4v6M6 14v6M12 4v2M12 10v10M18 4v10M18 18v2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="6" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="16" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-lyrics" viewBox="0 0 24 24"><path d="M5 6h9M5 10.5h9M5 15h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M18 5v9.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="16" cy="16.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4.5 10.5 12 4.5l7.5 6V19a.5.5 0 0 1-.5.5h-4.5V14h-5v5.5H5a.5.5 0 0 1-.5-.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 8.5v7M19 10.5v3M21 12h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-tr" viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.6 3 2.6 5.6 5.5 7M11 6c-.7 3.3-3 6-6.5 7.5M13 20l3.5-8 3.5 8M14.2 17.5h4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ident" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5v3M10.8 8.5v7M13.2 9.8v4.4M15.5 11v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .7-7.94A6 6 0 0 0 6.3 9.1 4.5 4.5 0 0 0 7 18zM4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.5 20.5 19h-17z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10v4M12 16.6v.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-viz" viewBox="0 0 24 24"><path d="M4 13.5v-3M8 17V7M12 20.5v-17M16 17V7M20 13.5v-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m15.5 15.5 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-smart" viewBox="0 0 24 24"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M18.5 14.5l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z" fill="currentColor"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5.5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4.5M7.5 8.5 12 4l4.5 4.5M6 12.5H5a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5.5a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5h4l10-10a2.1 2.1 0 0 0-3-3l-10 10v3zM14 8l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 20h6M12 16v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M9.5 8.5v4M12 7.5v6M14.5 9v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11 18h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 24 24"><rect x="4.45" y="10.00" width="1.9" height="4" rx="0.95" fill="currentColor"/><rect x="7.75" y="6.50" width="1.9" height="11" rx="0.95" fill="currentColor"/><rect x="11.05" y="4.00" width="1.9" height="16" rx="0.95" fill="currentColor"/><rect x="14.35" y="6.50" width="1.9" height="11" rx="0.95" fill="currentColor"/><rect x="17.65" y="10.00" width="1.9" height="4" rx="0.95" fill="currentColor"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.8-.9 1.4-2l-.3-.8c-.4-1.1.4-2.2 1.6-2.2H17a3.5 3.5 0 0 0 3.5-3.5C20.5 7.3 16.7 3.5 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7.8" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.4" r="1.2" fill="currentColor"/><circle cx="15" cy="7.8" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M19.5 11A7.5 7.5 0 0 0 6 7M4.5 4v3.5H8M4.5 13A7.5 7.5 0 0 0 18 17M19.5 20v-3.5H16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v15M3.5 15.5 7 19l3.5-3.5M17 20V5M13.5 8.5 17 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-side" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 4.5v15M15.5 10l-2 2 2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div id="app">
+  <aside id="side">
+    <div class="logo"><a class="logo-home" data-view="home" title="Главная"><span class="logo-mark"><svg><use href="#i-logo"/></svg></span><span class="logo-t">Linkbox</span></a><button class="ib side-tg" id="sideTg" title="Свернуть меню (B)"><svg><use href="#i-side"/></svg></button></div>
+    <nav class="side-nav">
+      <a data-view="home"><svg><use href="#i-home"/></svg>Главная</a>
+      <a data-view="search"><svg><use href="#i-search"/></svg>Поиск</a>
+      <a data-view="lib"><svg><use href="#i-lib"/></svg>Библиотека</a>
+    </nav>
+    <div class="side-head">Плейлисты <span class="sh-btns"><button class="ib" id="impPl" title="Открыть плейлист от друга (файл .linkbox) — или просто перетащите файл в окно"><svg><use href="#i-import"/></svg></button><button class="ib" id="newPl" title="Новый плейлист"><svg><use href="#i-plus"/></svg></button></span></div>
+    <nav id="plList" class="pl-list"></nav>
+    <nav class="side-bottom"><a id="offStatus" data-view="settings" data-go="offline" hidden></a></nav>
+    <div class="me-card" id="meCard">
+      <a class="me-link" data-view="me" title="Профиль: имя, аватарка, статистика, телефон"><span class="me-ava" id="meAva">М</span><span class="me-t"><b id="meName">Мой профиль</b><small id="meSub"></small></span></a>
+      <a class="ib me-gear" data-view="settings" title="Настройки"><svg><use href="#i-gear"/></svg></a>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="topbar" id="topbar"><h1 class="top-t" id="topTitle"></h1><form id="linkForm" class="linkbar">
+      <svg class="lb-ic"><use href="#i-search"/></svg>
+      <span class="lb-field"><input id="linkInput" autocomplete="off" spellcheck="false" placeholder="Вставьте ссылку (YouTube, SoundCloud, TikTok, Spotify…) или напишите название"><span class="lb-ghost" id="lbGhost" hidden aria-hidden="true"><i></i><span></span></span></span>
+      <button type="button" class="ib lb-listen" data-a="listenmenu" title="Что сейчас играет? Узнать песню по звуку: с компьютера или через микрофон"><svg><use href="#i-ident"/></svg></button>
+      <button class="btn primary" id="linkGo">Найти</button>
+    </form><div id="sugg" class="sugg" hidden></div></div>
+    <section id="preview" hidden></section>
+    <section id="view"></section>
+  </main>
+
+  <section id="nowView" hidden>
+    <canvas id="nvViz"></canvas>
+    <div class="nv-vtools">
+      <div class="seg" id="vizSeg"><button data-viz="ring" title="Круглая обложка, вокруг — лучи звука">Кольцо</button><button data-viz="aura" title="Обложка «дышит», вокруг переливается свет">Сияние</button><button data-viz="waves" title="Волны звука снизу и линия через экран">Волны</button><button data-viz="off" title="Только обложка, без анимации">Без</button></div>
+      <button class="ib" data-ly="lyrics" title="Текст песни (T)"><svg><use href="#i-lyrics"/></svg></button>
+      <button class="ib" data-ly="full" title="Во весь экран (F)"><svg><use href="#i-full"/></svg></button>
+      <button class="ib" data-ly="close" title="Закрыть (Esc)"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="nv-left">
+      <div class="nv-stage"><div class="nv-cover" id="nvCover"></div></div>
+      <div class="nv-title" id="nvTitle"></div>
+      <div class="nv-artist" id="nvArtist"></div>
+      <div class="nv-line" id="nvLine"></div>
+      <div class="nv-actions"><button class="btn" data-ly="similar"><svg><use href="#i-wave"/></svg>Похожие</button><button class="btn" data-ly="shazam" title="Узнать, что это за трек (Shazam)"><svg><use href="#i-ident"/></svg>Узнать трек</button></div>
+    </div>
+    <div class="nv-right">
+      <div class="ly-tools">
+        <span class="ly-src" id="lySrc"></span>
+        <span class="ly-off" title="Если текст отстаёт — жмите «+», если спешит — «−»">
+          <button class="ib" data-ly="off-">−</button><b id="lyOff">0,0 с</b><button class="ib" data-ly="off+">+</button></span>
+        <button class="btn" data-ly="tr" id="lyTr" hidden title="Перевод на русский под строками"><svg><use href="#i-tr"/></svg>Перевод</button>
+        <button class="ib" data-ly="asr" id="lyAsr" hidden title="Распознать слова из звука"><svg><use href="#i-mic"/></svg></button>
+        <button class="ib" data-ly="edit" id="lyEdit" title="Изменить текст или вставить свой"><svg><use href="#i-edit"/></svg></button>
+        <button class="ib" data-ly="copy" id="lyCopy" title="Скопировать текст — отправить другу"><svg><use href="#i-share"/></svg></button>
+        <button class="btn" data-ly="search">Другой текст</button>
+        <button class="ib" data-ly="viz" title="Визуалы под музыку (V)"><svg><use href="#i-viz"/></svg></button>
+        <button class="ib" data-ly="close" title="Закрыть (T)"><svg><use href="#i-x"/></svg></button>
+      </div>
+      <form class="ly-search" id="lySearch" hidden>
+        <input id="lyQ" placeholder="Исполнитель и название" autocomplete="off"><button class="btn primary">Найти</button>
+        <div id="lyRes" class="ly-res"></div>
+      </form>
+      <div class="ly" id="ly"></div>
+    </div>
+    <i class="nv-prog" id="nvProg"></i>
+  </section>
+
+  <aside id="queue" hidden>
+    <div class="q-head">Очередь <button class="ib" id="qClose"><svg><use href="#i-x"/></svg></button></div>
+    <div id="qList"></div>
+  </aside>
+
+  <footer id="player">
+    <div class="np">
+      <div class="np-cover" id="npCover"></div>
+      <div class="np-meta"><div class="np-title" id="npTitle">Ничего не играет</div><div class="np-artist" id="npArtist">Вставьте ссылку сверху</div></div>
+      <button class="ib" id="npLike" title="Лайк"><svg><use href="#i-heart"/></svg></button>
+    </div>
+    <div class="ctl">
+      <div class="ctl-btns">
+        <button class="ib" id="bShuffle" title="Перемешать (S)"><svg><use href="#i-shuffle"/></svg></button>
+        <button class="ib" id="bPrev" title="Назад"><svg><use href="#i-prev"/></svg></button>
+        <button class="ib big" id="bPlay" title="Пауза / играть (пробел)"><svg><use href="#i-play"/></svg></button>
+        <button class="ib" id="bNext" title="Дальше"><svg><use href="#i-next"/></svg></button>
+        <button class="ib" id="bRepeat" title="Повтор (R)"><svg><use href="#i-repeat"/></svg><b></b></button>
+        <button class="ib" id="bWave" title="Автоволна (W): когда очередь закончится, дальше пойдут похожие треки"><svg><use href="#i-wave"/></svg></button>
+      </div>
+      <div class="seek"><span id="tCur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="tDur">0:00</span></div>
+    </div>
+    <div class="right">
+      <button class="ib" id="bLyrics" title="Текст песни (T)"><svg><use href="#i-lyrics"/></svg></button>
+      <button class="ib" id="bFx" title="Эффекты (E)"><svg><use href="#i-fx"/></svg></button>
+      <button class="ib" id="bQueue" title="Очередь (Q)"><svg><use href="#i-queue"/></svg></button>
+      <button class="ib" id="bMute" title="Звук (M)"><svg><use href="#i-vol"/></svg></button>
+      <input type="range" id="vol" min="0" max="100" value="80">
+    </div>
+  </footer>
+</div>
+<div id="fxPanel" hidden></div>
+<div id="menu" hidden></div>
+<div id="listenBox" class="lbox" hidden></div>
+<div id="toasts"></div>
+<audio id="audio" preload="auto"></audio>
+<audio id="audio2" preload="auto"></audio>
+<script src="versions.js"></script>
+<script src="typo.js"></script>
+<script src="hotkeys.js"></script>
+<script src="layout.js"></script>
+<script src="smart.js"></script>
+<script src="fx.js"></script>
+<script src="viz.js"></script>
+<!-- Интерфейс: src/app/*.js, по порядку (start.js — последним) -->
+<script src="app/core.js"></script>
+<script src="app/look.js"></script>
+<script src="app/lists.js"></script>
+<script src="app/player.js"></script>
+<script src="app/actions.js"></script>
+<script src="app/keys.js"></script>
+<script src="app/settings.js"></script>
+<script src="app/spotify.js"></script>
+<script src="app/fxpanel.js"></script>
+<script src="app/home.js"></script>
+<script src="app/shazam.js"></script>
+<script src="app/wave.js"></script>
+<script src="app/now.js"></script>
+<script src="app/visuals.js"></script>
+<script src="app/select.js"></script>
+<script src="app/history.js"></script>
+<script src="app/dupes.js"></script>
+<script src="app/update.js"></script>
+<script src="app/search.js"></script>
+<script src="app/artist.js"></script>
+<script src="app/follow.js"></script>
+<script src="app/listen.js"></script>
+<script src="app/hotkeys.js"></script>
+<script src="app/layout.js"></script>
+<script src="app/transfer.js"></script>
+<script src="app/edit.js"></script>
+<script src="app/hub.js"></script>
+<script src="app/smart.js"></script>
+<script src="app/terminal-themes.js"></script>
+<script src="app/start.js"></script>
+<script src="app/disc.js"></script>
+<script src="app/handoff.js"></script>
+<script src="app/terminal.js"></script>
+</body>
+</html>

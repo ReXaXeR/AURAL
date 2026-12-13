@@ -1,0 +1,12 @@
+{
+  "identifier": "settings",
+  "windows": ["settings"],
+  "permissions": [
+    "allow-subscribe-settings",
+    "allow-settings-action",
+    "allow-test-lrclib",
+    "allow-attach-lrc",
+    "allow-search-lyrics",
+    "allow-select-lyrics-candidate"
+  ]
+}

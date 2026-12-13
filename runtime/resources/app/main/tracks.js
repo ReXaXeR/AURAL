@@ -35,7 +35,7 @@ ipcMain.handle('lib:get', () => lib.snapshot());
 ipcMain.handle('link:resolve', async (_e, input, opts) => {
   let r;
   const source = (opts && opts.source) || settings().searchSource; // телефон источник не передаёт — берём выбор с ПК
-  try { r = await R.resolve(input, { source: source === 'sc' ? 'sc' : 'yt' }); } catch (e) { throw new Error(R.humanError(e)); }
+  try { r = await R.resolve(input, { source: ['ym','sc'].includes(source) ? source : 'yt' }); } catch (e) { throw new Error(R.humanError(e)); }
   if (!r.url && /^https?:\/\//i.test(input.trim())) r.url = input.trim(); // чтобы повторное добавление обновило тот же плейлист
   for (const t of r.tracks) if (!lib.data.tracks[t.id]) tempTracks.set(t.id, t);
   if (r.kind === 'track' && r.tracks[0]) { const t = r.tracks[0]; ST.trackUrl(t).then(u => R.directUrl(u)).catch(() => { }); }

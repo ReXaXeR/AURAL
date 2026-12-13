@@ -354,6 +354,11 @@ function scSearchResult(d, q) {
 // Главная функция: ссылка (или текст для поиска) → { name, tracks[] }
 async function resolve(input, opts = {}) {
   input = input.trim();
+  if (opts.source === 'ym') {
+    const url = 'https://music.youtube.com/search?q='+encodeURIComponent(input)+'&sp=EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D';
+    const result = JSON.parse(await run(['-J','--flat-playlist','--playlist-end','30',url]));
+    return {name:input,kind:'search',source:'ym',tracks:ytSearchResult(result,{q:input})};
+  }
   const pl = input.match(/^(?:(?:https?:\/\/)?open\.spotify\.com\/(?:intl-[\w-]+\/)?(?:embed\/)?playlist\/|spotify:playlist:)([A-Za-z0-9]{22})(?:[/?#]|$)/i);
   if (pl && playlistReader) return playlistReader(pl[1]);
   if (/open\.spotify\.com/.test(input)) return resolveSpotify(input);
@@ -362,7 +367,9 @@ async function resolve(input, opts = {}) {
   const isUrl = /^https?:\/\//i.test(input);
   if (!isUrl && opts.source === 'sc') return searchSoundCloud(input);
   if (!isUrl) return { name: input, kind: 'search', source: 'yt', tracks: ytSearchResult(JSON.parse(await run(['-J', '--flat-playlist', `ytsearch12:${input}`]))) };
-  const d = JSON.parse(await run(['-J', '--flat-playlist', input]));
+  // Shared song URLs often include the radio or album context.
+  const single = /^https?:\/\/music\.youtube\.com\/watch\?/i.test(input) && new URL(input).searchParams.has('v');
+  const d = JSON.parse(await run(['-J', '--flat-playlist', ...(single ? ['--no-playlist'] : []), input]));
   if (d._type === 'playlist') {
     let entries = (d.entries || []).filter(Boolean);
     const sc = /soundcloud/i.test(d.extractor_key || '');

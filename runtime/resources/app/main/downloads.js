@@ -67,17 +67,24 @@ ipcMain.handle('net:status', () => { netChanged(net.isOnline()); return { online
 
 // ── Скачивание трека ──
 const downloading = new Set();
+const activeFiles = new Map();
 // Трек удалили, пока он качается, — скачивание останавливаем (main/tracks.js → cancelDownload), файл не остаётся
 const aborts = new Map(); // id → AbortController
 const cancelDownload = id => { const a = aborts.get(id); if (a) a.abort(); };
 ipcMain.handle('track:download', async (_e, id) => {
   const t = lib.data.tracks[id];
-  if (!t || downloading.has(id)) return t;
+  if (!t || (t.file && fs.existsSync(t.file))) return t;
+  if (activeFiles.has(id)) return activeFiles.get(id);
   downloading.add(id);
   try { return await doDownload(id); } catch (e) { if (e && e.cancelled) return null; throw new Error(R.humanError(e)); } finally { downloading.delete(id); syncFoldersSoon(); offlineStatus(); }
 });
 // Скачать трек в <папка музыки>/Linkbox/Библиотека. Если он уже есть в кэше прослушивания — просто копируем
-async function doDownload(id) {
+function doDownload(id) {
+  const task = downloadOnce(id).finally(() => activeFiles.delete(id));
+  activeFiles.set(id, task);
+  return task;
+}
+async function downloadOnce(id) {
   const ac = new AbortController();
   aborts.set(id, ac);
   try { return await downloadTrack(id, ac.signal); } finally { if (aborts.get(id) === ac) aborts.delete(id); }
@@ -117,7 +124,7 @@ async function downloadTrack(id, signal) {
     catch (e) {
       if (e.cancelled || signal.aborted) throw e;
       const kind = R.unavailableKind(e.message);
-      if (!U.canReplace(t, kind)) throw e;
+      if ((!t.search && (R.isSC(t.url) || R.isYT(t.url))) || !U.canReplace(t, kind)) throw e;
       const alt = await U.replaceUnavailable(id, kind); // тот же трек с YouTube — это и есть смена записи
       gen = R.soundGen(id);
       file = await R.download(t, alt, dir, onPct, { signal });

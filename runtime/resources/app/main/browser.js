@@ -28,7 +28,7 @@ function imported(text){
 // library, OAuth tokens or access to generic renderer IPC.
 async function invoke(tab,name,a={}){
   switch(name){
-    case 'progress':return progress;
+    case 'progress':return tab.downloadProgress||progress;
     case 'status':return {...await call('spotify:status'),id:settings().spotifyClientId||''};
     case 'login':return exclusive(async()=>{
       if(!/^[a-z0-9]{32}$/i.test(a.id))throw Error('Проверьте Client ID. Нужно 32 символа.');
@@ -56,7 +56,8 @@ async function invoke(tab,name,a={}){
       if(!r.tracks.length)throw Error('Нет доступных записей');
       if(r.tracks.length>10000)throw Error('Разделите плейлист на части по 10 000 треков');
       tab.result=r;tab.key=nonce();
-      return {key:tab.key,name:r.name||r.tracks[0].title,warning:r.warning,
+      tab.canDownload=/^https?:\/\/(?:(?:[\w-]+\.)*soundcloud\.com|music\.youtube\.com|(?:www\.)?youtube\.com|youtu\.be)\//i.test(url);
+      return {key:tab.key,canDownload:tab.canDownload,name:r.name||r.tracks[0].title,warning:r.warning,
         tracks:r.tracks.map(t=>({id:t.id,title:t.title,artist:t.artist,duration:t.duration,had:!!lib.data.tracks[t.id]}))};
     });
     case 'save':return exclusive(async()=>{
@@ -79,7 +80,23 @@ async function invoke(tab,name,a={}){
         }
       }
       tab.result=null;
-      return imported('Сохранено · '+tracks.length+(x.playlist?' в «'+x.playlist.name+'»':' в библиотеке'));
+      const text=imported('Сохранено · '+tracks.length+(x.playlist?' в «'+x.playlist.name+'»':' в библиотеке'));
+      const ids=a.download===true && tab.canDownload ? [...new Set(x.tracks.map(t=>t.id))] : [];
+      return {text,ids};
+    }).then(async ({text,ids})=>{
+      if(!ids.length)return text;
+      let ok=0,failed=0,reason='';
+      try{
+        for(const id of ids){
+          tab.downloadProgress={text:'Скачиваю на диск',done:ok+failed,total:ids.length};
+          try{
+            const t=await call('track:download',id);
+            if(!t?.file)throw Error('Загрузка отменена');
+            ok++;
+          }catch(e){failed++;reason ||= String(e.message).slice(0,180);}
+        }
+      }finally{tab.downloadProgress=null;}
+      return imported(text+' · На диске '+ok+' из '+ids.length+(failed?' · Ошибок '+failed+' · '+reason:''));
     });
     default:return require('./preferences').request(tab,name,a);
   }

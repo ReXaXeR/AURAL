@@ -30,7 +30,7 @@
 <h1>Музыка в <span>CLI</span></h1>
 <div class="seg"><button id="linkTab" aria-pressed="true"><svg><use href="#link"/></svg>Ссылка</button><button id="fileTab"><svg><use href="#file"/></svg>Файл</button></div>
 <form id="urlForm">
-<input type="text" id="url" aria-label="Ссылка на трек или плейлист" placeholder="Ссылка на трек или плейлист" spellcheck="false" autocomplete="off" maxlength="8192" required>
+<input type="text" id="url" aria-label="Ссылка на трек или плейлист" placeholder="Spotify, SoundCloud или YouTube Music" spellcheck="false" autocomplete="off" maxlength="8192" required>
 <button class="soft wide" type="submit">Загрузить список</button>
 </form>
 <div id="files" hidden>
@@ -44,6 +44,7 @@
 <h2>Настройки импорта</h2>
 <label class="row">Сохранить как плейлист<input type="checkbox" class="switch" id="asList" checked></label>
 <input type="text" id="title" aria-label="Название плейлиста" placeholder="Название плейлиста" maxlength="180">
+<label class="row" id="downloadRow" hidden>Скачать на диск<input type="checkbox" class="switch" id="download"></label>
 <label class="row">Только новые треки<input type="checkbox" class="switch" id="fresh"></label>
 <label class="row">Сохранять повторы<input type="checkbox" class="switch" id="repeats" checked></label>
 </div>
@@ -78,7 +79,7 @@
 </section>
 </main>
 <dialog id="helpDialog"><h2>Импорт музыки</h2>
-<p>Вставьте ссылку на плейлист Spotify, YouTube или SoundCloud. Нажмите «Загрузить список» и отметьте нужные записи. Нажатие «Импортировать» сохранит их в библиотеку.</p>
+<p>Вставьте ссылку на плейлист Spotify, YouTube Music или SoundCloud. Для YouTube Music и SoundCloud включите «Скачать на диск», чтобы слушать выбранные треки офлайн. Нажмите «Загрузить список» и отметьте нужные записи. Нажатие «Импортировать» сохранит их в библиотеку.</p>
 <p>Полный повторный импорт ссылки обновит плейлист. Если выбрана только часть записей, для них создаётся отдельный список.</p>
 <p>Во вкладке Spotify можно перенести любимые треки и плейлисты аккаунта. Через «Файл» можно импортировать архив Spotify или плейлист Linkbox.</p>
 <p>Spotify предоставляет названия песен. Подходящую аудиозапись плеер ищет на YouTube. Включайте музыку в терминале клавишей Enter.</p>

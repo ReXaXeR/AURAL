@@ -72,7 +72,7 @@ $('tracks').onchange=e=>{const i=Number(e.target.value);if(e.target.checked)chec
 $('all').onchange=()=>{checked=$('all').checked?new Set(rows.map((_,i)=>i)):new Set();render();};
 $('asList').onchange=update;$('fresh').onchange=$('repeats').onchange=choose;
 function reset(){
-  rows=[];key='';example=false;checked.clear();meter.value=0;
+  rows=[];key='';example=false;$('downloadRow').hidden=true;$('download').checked=false;checked.clear();meter.value=0;
   $('heading').textContent=view==='spotify'?'Плейлисты Spotify':'Предпросмотр';
   $('example').hidden=view!=='link';$('example').textContent='Пример списка';
   message('');render();
@@ -98,7 +98,7 @@ $('urlForm').onsubmit=e=>{
   e.preventDefault();reset();
   run('Загружаю список…',async()=>{
     const r=await rpc('preview',{url:$('url').value});
-    key=r.key;rows=r.tracks;$('heading').textContent=r.name;$('example').hidden=true;
+    key=r.key;rows=r.tracks;$('downloadRow').hidden=!r.canDownload;$('heading').textContent=r.name;$('example').hidden=true;
     if(!$('title').value)$('title').value=r.name;
     choose();message(r.warning||'Список загружен. Проверьте выбор и нажмите «Импортировать».');
   });
@@ -122,10 +122,10 @@ $('save').onclick=()=>run('Импортирую…',async()=>{
     result=await rpc('spotify',{liked:checked.has(0),playlists:[...checked].filter(i=>i!==0).map(i=>rows[i].id)});
     checked.clear();render();
   }else{
-    result=await rpc('save',{key,indexes:[...checked],title:$('title').value.trim(),playlist:$('asList').checked});
+    result=await rpc('save',{key,indexes:[...checked],title:$('title').value.trim(),playlist:$('asList').checked,download:$('download').checked});
     key='';
   }
-  message(result+'\nОткройте библиотеку в терминале клавишей 1.');
+  message(result+(view==='link'&&$('download').checked?'\nВ терминале нажмите 6 — «На диске».':'\nОткройте библиотеку в терминале клавишей 1.'));
 });
 $('login').onclick=()=>run('Завершите вход в Spotify и вернитесь сюда.',async()=>{await rpc('login',{id:$('client').value.trim()});await spotify();});
 $('logout').onclick=()=>run('Отключаю…',async()=>{await rpc('logout');await spotify();});

@@ -160,11 +160,12 @@ window.lbxReady.then(() => {
           else page('result',res.name||'Добавлено',res.tracks.map(t=>t.id));
           tell('Сохранено: '+res.tracks.length+(res.warning?' · '+res.warning:''));
         } else {
-          const [_,src,query]=q.match(/^(?:(yt|sc|text):\s*)?(.+)$/i)||[];
+          const [_,src,query]=q.match(/^(?:(yt|ym|sc|text):\s*)?(.+)$/i)||[];
           if (!query) throw Error('Введите запрос');
           tell('Ищу музыку…');
           let rows;
           switch(src?.toLowerCase()){
+            case 'ym': rows=(await lbx.resolve(query,{source:'ym'})).tracks; break;
             case 'yt': rows=await lbx.searchYouTube(query,30); break;
             case 'sc': rows=await lbx.searchSoundCloud(query); break;
             case 'text': rows=(await lbx.searchLyrics(query)).tracks; break;
@@ -188,7 +189,18 @@ window.lbxReady.then(() => {
           case 'like': await toggleLike(id); break;
           case 'save': await ensureInLib(id); render(); tell('Трек в библиотеке'); break;
           case 'enqueue': enqueue(id); break;
-          case 'download': if (T(id).file) tell('Уже на диске'); else { tell('Скачиваю…'); await downloadTracks([id]); } break;
+          case 'download': {
+            const track=await ensureInLib(id);
+            if(!track) return tell('Не удалось добавить трек в библиотеку');
+            if(track.file) return tell('На диске · '+track.file);
+            tell('Скачиваю · '+track.title);
+            let saved;
+            try { saved=await lbx.download(id); } finally { dl.delete(id); }
+            if(!saved?.file) return tell(saved?'Уже скачивается · '+track.title:'Загрузка отменена');
+            L.tracks[id]=saved;
+            tell('Скачано · 6 На диске · '+saved.file);
+            break;
+          }
           case 'playlist': {
             const name=value.trim(); if (!name) return;
             const p=lists().find(p=>p.name===name);
@@ -202,6 +214,7 @@ window.lbxReady.then(() => {
     state();
   }
   lbx.on('terminal:in',msg=>run(msg).catch(e=>tell(errText(e))));
+  lbx.on('dl:done',()=>{if(mode==='offline')refresh();});
   lbx.on('spotify:progress',p=>tell(p.text+' '+p.done+' / '+p.total));
   for (const ev of ['play','pause','playing','waiting','seeked','ended','ratechange']) on(ev,()=>state(ev==='seeked'));
   let tick=0;

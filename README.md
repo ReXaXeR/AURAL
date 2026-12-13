@@ -1,3 +1,5 @@
+<img src="logo.png" alt="Lyrics CLI" width="128" height="128">
+
 # Lyrics CLI
 
 Музыкальный плеер для Windows x64 с управлением в терминале и текстом песни поверх рабочего стола.

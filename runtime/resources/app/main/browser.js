@@ -10,7 +10,7 @@ const {ROOT, HANDLERS, S, lib, settings, onSend, send} = require('./core');
 const SRC = path.join(ROOT,'src');
 const nonce = () => crypto.randomBytes(32).toString('hex');
 const tickets=new Map(),sessions=new Map();
-const types={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2'};
+const types={'.png':'image/png','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2'};
 const content=fs.readFileSync(path.join(SRC,'import.html'));
 let starting,progress=null,busy=false;
 onSend((ch,d)=>{if(ch==='spotify:progress'&&busy)progress=d;});
@@ -122,7 +122,7 @@ function serve(req,res) {
   }
   if(req.method!=='GET')return reply(405);
   if(p==='/')return reply(200,content,'text/html; charset=utf-8');
-  if(!/^\/((import|preferences)\.(css|js)|fonts\/inter-(latin|cyrillic)(-ext)?\.woff2)$/.test(p))return reply(404);
+  if(!/^\/(icon-32\.png|(import|preferences)\.(css|js)|fonts\/inter-(latin|cyrillic)(-ext)?\.woff2)$/.test(p))return reply(404);
   fs.readFile(path.join(SRC,p),(err,b)=>err?reply(404):reply(200,b,types[path.extname(p)]));
 }
 function start(){

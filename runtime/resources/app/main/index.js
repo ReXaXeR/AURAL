@@ -16,7 +16,7 @@
 'use strict';
 const { app, protocol, ipcMain } = require('electron');
 
-app.setName('Lyrics CLI');
+app.setName('AURAL');
 if (process.env.LBX_DATA) app.setPath('userData', process.env.LBX_DATA); // отдельная папка для тестов
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 // Окно со звуком Chromium не опускает в «фоновый» приоритет (Idle), когда оно спрятано — под игрой, в трее: на паузе

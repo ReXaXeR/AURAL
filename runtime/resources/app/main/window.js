@@ -25,7 +25,7 @@ function createWindow() {
   try { st = WS.fit(settings().win, screen.getAllDisplays().map(d => d.workArea), { width: 820, height: 560 }); } catch (e) { require('../lib/warn').warn('window:bounds', e); }
   const win = S.win = new BrowserWindow({
     ...(st ? { x: st.x, y: st.y, width: st.width, height: st.height } : { width: 1280, height: 820 }), minWidth: 820, minHeight: 560,
-    show: !process.env.LBX_CLI, backgroundColor: '#0b0b0c', title: 'Linkbox', autoHideMenuBar: true,
+    show: !process.env.LBX_CLI, backgroundColor: '#0b0b0c', title: 'AURAL', autoHideMenuBar: true,
     icon: path.join(SRC, 'icon.png'),
     // sandbox: окно (и preload.js — ему хватает contextBridge и ipcRenderer) без доступа к Node и файлам
     webPreferences: { preload: path.join(ROOT, 'preload.js'), contextIsolation: true, sandbox: true },

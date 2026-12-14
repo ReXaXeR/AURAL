@@ -125,7 +125,12 @@ async fn engine(
 ) -> io::Result<()> {
     let exe = env::current_exe()?
         .with_file_name("runtime")
-        .join("electron.exe");
+        .join("AURAL.exe");
+    let exe = if exe.is_file() {
+        exe
+    } else {
+        exe.with_file_name("electron.exe")
+    };
     if !exe.is_file() {
         return Err(io::Error::other(
             "Распакуйте архив целиком, рядом нужна папка runtime",
@@ -385,6 +390,7 @@ struct Screen {
     top: usize,
     message: String,
     typing: String,
+    destination: usize,
     input: String,
     help: bool,
     bindings: V,
@@ -481,6 +487,10 @@ impl Screen {
             "cover" => self.disc.picture(&d),
             "rows" => {
                 if d["reset"] == true {
+                    if self.typing == "playlist" {
+                        self.typing.clear();
+                        self.input.clear();
+                    }
                     self.selected = num(&d["at"]);
                     self.top = 0;
                     self.message.clear();
@@ -821,7 +831,7 @@ impl Screen {
             line(gold, ink, format!("  {}", self.message))?;
         } else {
             let name = if self.typing == "playlist" {
-                "Плейлист"
+                "Новый плейлист"
             } else {
                 "Запрос"
             };
@@ -834,7 +844,21 @@ impl Screen {
                 .into_iter()
                 .rev()
                 .collect();
-            line(gold, ink, format!("  {name}  › {tail}▏"))?;
+            if self.typing == "playlist" && self.input.is_empty() && self.destination > 0 {
+                let dst = &self.rows["destinations"][self.destination - 1];
+                line(
+                    gold,
+                    ink,
+                    format!(
+                        "  В плейлист  ‹ {} ›   {} / {}",
+                        s(&dst["name"]),
+                        self.destination,
+                        self.rows["destinations"].as_array().map_or(0, Vec::len)
+                    ),
+                )?;
+            } else {
+                line(gold, ink, format!("  {name}  › {tail}▏"))?;
+            }
         }
         line(
             dim,
@@ -845,7 +869,9 @@ impl Screen {
             white,
             ink,
             if self.typing.is_empty() {
-                "  / Поиск   Enter Играть   Пробел Пауза   L Лайк   P Плейлист   ← → ±10 с".into()
+                "  / Поиск   Enter Играть   Пробел Пауза   L Лайк   P В плейлист   ← → ±10 с".into()
+            } else if self.typing == "playlist" {
+                "  ↑ ↓ Выбрать   Введите имя для нового   Enter Добавить   Esc Назад".into()
             } else {
                 "  Enter Подтвердить    Esc Отмена    F3 Вставить    Ctrl+U Очистить".into()
             },
@@ -1055,6 +1081,23 @@ fn ui(
                     screen.input.clear();
                     continue;
                 }
+                Key::Up | Key::Down if screen.typing == "playlist" => {
+                    let n = screen.rows["destinations"].as_array().map_or(0, Vec::len) + 1;
+                    screen.destination =
+                        (screen.destination + if key.code == Key::Up { n - 1 } else { 1 }) % n;
+                    screen.input.clear();
+                    continue;
+                }
+                Key::Enter
+                    if screen.typing == "playlist"
+                        && screen.input.is_empty()
+                        && screen.destination > 0 =>
+                {
+                    value =
+                        s(&screen.rows["destinations"][screen.destination - 1]["id"]).to_owned();
+                    screen.typing.clear();
+                    "playlistById"
+                }
                 Key::Enter => {
                     value = std::mem::take(&mut screen.input);
                     let pl = screen.typing == "playlist";
@@ -1105,6 +1148,15 @@ fn ui(
                 }
                 Key::F(2) | Key::Char('/') | Key::Char('p') => {
                     screen.typing = if code == Key::Char('p') {
+                        if screen.len() == 0 || screen.rows["mode"] == "playlists" {
+                            screen.message = "Сначала выберите песню".into();
+                            continue;
+                        }
+                        screen.destination = usize::from(
+                            screen.rows["destinations"]
+                                .as_array()
+                                .is_some_and(|v| !v.is_empty()),
+                        );
                         "playlist"
                     } else {
                         "input"

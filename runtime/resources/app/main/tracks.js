@@ -78,12 +78,18 @@ ipcMain.handle('link:add', async (_e, { input, resolved, asPlaylist } = {}) => {
   return { tracks, playlist, playlists, name: r.name, order: lib.data.order };
 });
 
-ipcMain.handle('track:update', (_e, id, patch) => { const p = cleanPatch(patch); const t = lib.update(id, p); if ('liked' in p) DL.scheduleOffline(); return t; });
+ipcMain.handle('track:update', (_e, id, patch) => { const p = cleanPatch(patch); const t = lib.update(id, p); if ('liked' in p) { send('likes:changed',lib.data.playlists.find(x=>x.autoLikes)); DL.scheduleOffline(); } return t; });
 // Несколько треков сразу (выделение в списке): { liked } и т. п.
 ipcMain.handle('tracks:update', (_e, list, patch) => {
   const out = [], p = cleanPatch(patch);
-  for (const id of ids(list)) { const t = lib.update(id, p); if (t) out.push(t); }
-  if ('liked' in p) DL.scheduleOffline();
+  lib.deferLikes=true;
+  try { for (const id of ids(list)) { const t = lib.update(id, p); if (t) out.push(t); } }
+  finally { lib.deferLikes=false; }
+  if ('liked' in p) {
+    lib.syncLikes();
+    send('likes:changed',lib.data.playlists.find(x=>x.autoLikes));
+    DL.scheduleOffline();
+  }
   return out;
 });
 ipcMain.handle('track:played', (_e, id) => { lib.played(id); });

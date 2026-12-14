@@ -1,0 +1,37 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {Library}=require('../lib/library');
+const fs=require('fs'),os=require('os'),path=require('path');
+test('Likes survive restarts and never overwrite a user playlist with the same title',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'aural-likes-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const file=path.join(root,'library.json');
+ let lib=new Library(file);
+ lib.addList([{id:'one',title:'One'},{id:'two',title:'Two'}]);
+ const user=lib.createPlaylist('Понравившиеся',['two']);
+ lib.update('one',{liked:true});
+ lib.update('one',{liked:true});
+ const auto=lib.data.playlists.find(x=>x.autoLikes);
+ assert.deepEqual(auto.tracks,['one']);
+ lib.update('two',{liked:true});
+ assert.deepEqual(auto.tracks,['one','two']);
+ lib.update('one',{liked:false});
+ assert.ok(lib.data.tracks.one);
+ assert.deepEqual(auto.tracks,['two']);
+ lib.flush();
+ lib=new Library(file);
+ assert.equal(lib.data.playlists.length,2);
+ lib.update('two',{liked:false});
+ assert.deepEqual(lib.data.playlists.find(x=>x.id===auto.id).tracks,[]);
+ assert.deepEqual(lib.data.playlists.find(x=>x.id===user.id).tracks,['two']);
+ lib.flush();
+});
+test('Pre-existing likes become one playlist on startup',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'aural-old-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const file=path.join(root,'library.json');
+ fs.writeFileSync(file,JSON.stringify({tracks:{abc:{id:'abc',liked:true}},order:['abc']}));
+ const lib=new Library(file);
+ assert.deepEqual(lib.snapshot().playlists[0].tracks,['abc']);
+ lib.flush();
+});

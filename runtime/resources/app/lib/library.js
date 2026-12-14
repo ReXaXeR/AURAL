@@ -138,6 +138,7 @@ class Library {
     this.data = normalize(d ? { ...this.data, ...d, settings: { ...DEFAULT_SETTINGS, ...migrateLook(d.settings || {}) } } : this.data);
     this.timer = null;
     this.lastBackup = 0;
+    if (this.syncLikes()) this.save();
     if (this.recovered && this.recovered.from) this.flush();
   }
   // Копии от новой к старой
@@ -172,7 +173,22 @@ class Library {
       for (const old of this.backups().slice(KEEP_BACKUPS)) fs.rmSync(old, { force: true });
     } catch { }
   }
-  snapshot() { return this.data; }
+  // A dedicated marker keeps user-created playlists with the same name independent.
+  syncLikes() {
+    const {playlists,tracks,order}=this.data;
+    let p=playlists.find(x=>x.autoLikes===true);
+    const ids=[...new Set(order.filter(id=>tracks[id]?.liked))];
+    if (!p && !ids.length) return false;
+    if (!p) {
+      p=this.createPlaylist('Понравившиеся',ids);
+      p.autoLikes=true;
+      return true;
+    }
+    if (ids.length===p.tracks.length && ids.every((id,i)=>p.tracks[i]===id)) return false;
+    this.updatePlaylist(p.id,{tracks:ids});
+    return true;
+  }
+  snapshot() { this.syncLikes(); return this.data; }
 
   addTracks(tracks) {
     const added = [], now = Date.now();
@@ -211,6 +227,7 @@ class Library {
     if ('liked' in patch && !!patch.liked !== !!t.liked) t.lt = now;
     if (Object.keys(patch).some(k => !NOT_EDIT.has(k) && JSON.stringify(patch[k]) !== JSON.stringify(t[k]))) t.mt = now;
     Object.assign(t, patch);
+    if ('liked' in patch && !this.deferLikes) this.syncLikes();
     this.save();
     return t;
   }

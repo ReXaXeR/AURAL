@@ -11,7 +11,10 @@ window.lbxReady.then(() => {
   let fingerprint='';
   let mode='library', label='', ids=[], playlist='', seq=0, last='', version=0;
   const current = () => Q.ids[Q.idx];
-  const lists = () => L.playlists;
+  const lists = () => {
+    const likes=L.playlists.find(p=>p.autoLikes);
+    return likes ? [likes,...L.playlists.filter(p=>!p.autoLikes)] : L.playlists;
+  };
   const refresh = (reset=false) => {
     let rows;
     if (mode==='playlists') {
@@ -28,10 +31,11 @@ window.lbxReady.then(() => {
         return {id,title:t.title,artist:t.artist,duration:t.duration,liked:!!t.liked,offline:!!t.file};
       });
     }
-    const key=JSON.stringify([rows,mode,label]);
+    const destinations=L.playlists.filter(p=>!p.autoLikes).map(({id,name})=>({id,name}));
+    const key=JSON.stringify([rows,mode,label,destinations]);
     if (!reset && fingerprint===key) return;
     fingerprint=key;
-    emit({event:'rows',rows,mode,label,reset,version:++version,at:mode==='queue'?Q.idx:focusRow});
+    emit({event:'rows',rows,mode,label,destinations,reset,version:++version,at:mode==='queue'?Q.idx:focusRow});
   };
   function page(m,title,data=[]) { mode=m; label=title; ids=data; refresh(true); }
   function state(seeked=false) {
@@ -201,11 +205,20 @@ window.lbxReady.then(() => {
             tell('Скачано · 6 На диске · '+saved.file);
             break;
           }
+          case 'playlistById':
           case 'playlist': {
             const name=value.trim(); if (!name) return;
-            const p=lists().find(p=>p.name===name);
-            if (p) await addToPlaylist(p.id,[id]);
-            else { await ensureInLib(id); L.playlists.push(await lbx.createPlaylist(name,[id])); renderSide(); tell('Создан плейлист «'+name+'»'); }
+            const p=L.playlists.find(p=>!p.autoLikes && (a==='playlistById'?p.id===name:p.name===name));
+            if (!p && a==='playlistById') return tell('Плейлист больше недоступен');
+            if (p?.tracks.includes(id)) return tell('Уже в «'+p.name+'»');
+            if (!await ensureInLib(id)) return tell('Не удалось сохранить трек');
+            if (p) {
+              await addToPlaylist(p.id,[id]);
+              tell('Добавлено в «'+p.name+'»');
+            } else {
+              const created=await lbx.createPlaylist(name,[id]);
+              L.playlists.push(created);renderSide();tell('Создан плейлист «'+created.name+'»');
+            }
             break;
           }
         }
@@ -213,6 +226,12 @@ window.lbxReady.then(() => {
     if (!['seek','volume','toggle','repeat','wave','next','prev'].includes(a)) refresh();
     state();
   }
+  lbx.on('likes:changed',p=>{
+    if(!p)return;
+    const i=L.playlists.findIndex(x=>x.id===p.id);
+    if(i<0)L.playlists.push(p);else L.playlists[i]=p;
+    refresh();
+  });
   lbx.on('terminal:in',msg=>run(msg).catch(e=>tell(errText(e))));
   lbx.on('dl:done',()=>{if(mode==='offline')refresh();});
   lbx.on('spotify:progress',p=>tell(p.text+' '+p.done+' / '+p.total));

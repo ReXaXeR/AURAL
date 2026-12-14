@@ -1,6 +1,14 @@
 # Lyrics CLI
 
-Сборка Windows x64 загружает фоновый движок из runtime/electron.exe.
+Сборка Windows x64 загружает runtime/AURAL.exe с резервным запуском runtime/electron.exe.
+Чтобы микшер Windows показывал AURAL, после распаковки Electron выполните из корня исходников
+
+~~~powershell
+npm.cmd ci --prefix branding --ignore-scripts
+node branding/build.mjs runtime
+~~~
+
+Скрипт создаёт отдельный файл AURAL.exe с ресурсами приложения без цифровой подписи.
 В основе движка лежат модули из предоставленного Linkbox 0.6.7 (ISC).
 Прежний отдельный клиент и его исполняемый файл не требуются.
 Для сборки используйте Electron 45.2.2 для Windows x64, распакуйте

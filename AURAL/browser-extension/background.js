@@ -70,7 +70,7 @@ function forward(source, event) {
 }
 
 api.runtime.onMessage.addListener((message, sender) => {
-  if (message?.type !== "lyrics-cli:media" || sender.tab?.id == null) return;
+  if (message?.type !== "AURAL:media" || sender.tab?.id == null) return;
   const key = sender.tab.id + ":" + (sender.frameId ?? 0);
   const previous = frames.get(key);
   if (!message.state) {

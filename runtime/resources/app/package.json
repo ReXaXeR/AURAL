@@ -1,5 +1,5 @@
 {
-  "name": "lyrics-cli-audio",
+  "name": "aural-audio",
   "version": "0.6.7",
   "description": "Музыка по ссылке откуда угодно",
   "main": "main.js",
@@ -13,6 +13,6 @@
     "electron": "^45.2.2",
     "resedit": "^3.1.1"
   },
-  "productName": "Lyrics CLI",
-  "desktopName": "lyrics-cli.desktop"
+  "productName": "AURAL",
+  "desktopName": "AURAL.desktop"
 }

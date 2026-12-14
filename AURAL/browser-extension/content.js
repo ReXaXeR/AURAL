@@ -9,7 +9,7 @@
   let hidden = false;
 
   function send(state, event) {
-    const message = { type: "lyrics-cli:media", documentId, state, event };
+    const message = { type: "AURAL:media", documentId, state, event };
     try {
       if (typeof browser !== "undefined") {
         browser.runtime.sendMessage(message).catch(() => {});

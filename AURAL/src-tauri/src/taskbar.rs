@@ -95,7 +95,7 @@ impl Tab {
         let window = CreateWindowExW(
             WS_EX_TOOLWINDOW,
             w!("STATIC"),
-            w!("Lyrics CLI"),
+            w!("AURAL"),
             WS_POPUP,
             -32000,
             -32000,
@@ -163,7 +163,7 @@ pub fn update((playing, title, artist): (bool, String, String)) {
                 let _ = tab.buttons(false);
             }
             let text = if title.is_empty() {
-                "Lyrics CLI".into()
+                "AURAL".into()
             } else if artist.is_empty() {
                 title
             } else {

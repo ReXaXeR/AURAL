@@ -48,7 +48,7 @@ window.lbxReady.then(() => {
       positionMs:Math.round(1000*Math.max(0,(audio.currentTime||0)-(playing?FX.lag():0))),
       durationMs:Math.round(dur*1000),playbackRate:audio.playbackRate||1,
       title:t?.title||'',artist:t?.artist||'',album:t?.album||'',sentAtMs:Date.now(),
-      sourceId:'linkbox:'+(t?.id||''),browserName:'Lyrics CLI'
+      sourceId:'linkbox:'+(t?.id||''),browserName:'AURAL'
     };
     emit({event:'state',sample,id:t?.id||'',volume:muted?0:+vol.value,repeat:Q.repeat,shuffle:Q.shuffle,
       wave:waveOn(),index:Q.idx,count:Q.ids.length,loading:!!t&&!audio.paused&&!playing});

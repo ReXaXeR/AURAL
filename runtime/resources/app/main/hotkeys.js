@@ -53,7 +53,7 @@ function note(n) {
   try {
     if (!Notification || !Notification.isSupported()) throw new Error('нет уведомлений');
     if (last) { try { last.close(); } catch { } }
-    const x = last = new Notification({ title: typeof n.title === 'string' && n.title ? n.title.slice(0, 80) : 'Lyrics CLI', body: text, silent: true, icon: path.join(ROOT, 'src', 'icon.png') });
+    const x = last = new Notification({ title: typeof n.title === 'string' && n.title ? n.title.slice(0, 80) : 'AURAL', body: text, silent: true, icon: path.join(ROOT, 'src', 'icon.png') });
     x.on('click', showWin);
     x.show();
   } catch { send('toast', { text }); }

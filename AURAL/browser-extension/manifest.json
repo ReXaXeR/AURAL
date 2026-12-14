@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
-  "name": "lyrics-cli Browser Bridge",
+  "name": "AURAL Browser Bridge",
   "version": "1.0.0",
-  "description": "Sends browser playback timing to lyrics-cli on this computer.",
+  "description": "Sends browser playback timing to AURAL on this computer.",
   "browser_specific_settings": {
     "gecko": {
       "id": "lyrics-cli-bridge@local",

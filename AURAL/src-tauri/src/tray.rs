@@ -22,7 +22,8 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         ],
     )?;
     let sender = app.state::<Services>().sender.clone();
-    TrayIconBuilder::with_id("lyrics-cli")
+    TrayIconBuilder::with_id("AURAL")
+        .tooltip("AURAL")
         .icon(tauri::include_image!("icons/icon.png"))
         .on_tray_icon_event(|_, event| match event {
             TrayIconEvent::Enter { .. } => crate::player::tray_hover("enter"),

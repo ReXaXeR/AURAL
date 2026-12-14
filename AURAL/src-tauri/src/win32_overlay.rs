@@ -53,7 +53,7 @@ pub fn create(
     let redirected = std::env::args().any(|arg| arg == "--redirection-bitmap");
     let layered_alpha = !std::env::args().any(|arg| arg == "--without-layered-alpha");
     let window = WebviewWindowBuilder::new(app, "overlay", WebviewUrl::App("overlay.html".into()))
-        .title("lyrics-cli · Оверлей")
+        .title("AURAL · Оверлей")
         .visible(false)
         .transparent(true)
         .decorations(false)

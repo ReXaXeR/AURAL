@@ -18,7 +18,7 @@ use windows::Win32::UI::Controls::Dialogs::{
 };
 
 const RUN_KEY: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-const APP_NAME: PCWSTR = w!("lyrics-cli");
+const APP_NAME: PCWSTR = w!("AURAL");
 pub const BACKGROUND_FLAG: &str = "--background";
 
 fn autostart_command() -> io::Result<Vec<u16>> {

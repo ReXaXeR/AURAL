@@ -202,7 +202,7 @@ pub fn run() {
                     || handle.path().local_data_dir(),
                     |path| Ok(PathBuf::from(path)),
                 )?;
-            let data_dir = local_data.join("lyrics-cli");
+            let data_dir = profile_dir(&local_data);
             let config_path = data_dir.join("config.json");
             let (mut config, config_error) = match cache::read_json::<UserConfig>(&config_path) {
                 Ok(config) => (config, None),
@@ -343,7 +343,18 @@ pub fn run() {
             RunEvent::Exit => shortcuts::uninstall(),
             _ => {}
         }),
-        Err(error) => eprintln!("lyrics-cli: {error}"),
+        Err(error) => eprintln!("AURAL: {error}"),
+    }
+}
+
+// Older libraries may contain absolute paths to downloaded tracks.
+pub(crate) fn profile_dir(root: &Path) -> PathBuf {
+    let current = root.join("AURAL");
+    let previous = root.join("lyrics-cli");
+    if !current.exists() && previous.is_dir() {
+        previous
+    } else {
+        current
     }
 }
 

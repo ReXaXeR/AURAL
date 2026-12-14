@@ -103,7 +103,7 @@ exports.connect = function(win) {
       } catch(e) { out({event:'notice',text:e.message}); }
     });
   });
-  server.listen('\\\\.\\pipe\\lyrics-cli-'+process.env.LBX_CLI);
+  server.listen('\\\\.\\pipe\\AURAL-'+process.env.LBX_CLI);
   setTimeout(()=>{ if (!socket) quit(); },30000).unref();
   out({event:'boot'});
 };

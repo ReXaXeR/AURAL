@@ -156,16 +156,14 @@ async fn engine(
             "Распакуйте архив целиком, рядом нужна папка runtime",
         ));
     }
-    let data =
-        std::path::PathBuf::from(env::var_os("LOCALAPPDATA").ok_or(io::ErrorKind::NotFound)?)
-            .join("lyrics-cli")
-            .join("Player");
+    let root = std::path::PathBuf::from(env::var_os("LOCALAPPDATA").ok_or(io::ErrorKind::NotFound)?);
+    let data = app::profile_dir(&root).join("Player");
     fs::create_dir_all(&data)?;
     let key = format!(
         "{:?}",
         windows::core::GUID::new().map_err(io::Error::other)?
     );
-    let path = format!(r"\\.\pipe\lyrics-cli-{key}");
+    let path = format!(r"\\.\pipe\AURAL-{key}");
     let mut child = Command::new(&exe)
         .current_dir(exe.parent().unwrap())
         .env("LBX_CLI", &key)
@@ -628,7 +626,7 @@ impl Screen {
         line(
             mint,
             ink,
-            format!("  LYRICS / CLI     {}     {}", status, opts),
+            format!("  AURAL     {}     {}", status, opts),
         )?;
         line(white, ink, format!("  {track}"))?;
         let size = w - 20;
@@ -958,7 +956,7 @@ fn ui(
     terminal::enable_raw_mode()?;
     execute!(
         io::stdout(),
-        terminal::SetTitle("Lyrics CLI"),
+        terminal::SetTitle("AURAL"),
         terminal::EnterAlternateScreen,
         terminal::DisableLineWrap,
         cursor::Hide,
@@ -1408,7 +1406,7 @@ mod record_tests {
             let mut out = Vec::new();
             screen.draw_to((w, h), &mut out).unwrap();
             let text = String::from_utf8(out).unwrap();
-            assert!(text.contains("LYRICS / CLI"));
+            assert!(text.contains("AURAL"));
             assert!(text.contains(&"─".repeat(w as usize)));
             assert_eq!(screen.page + 10, h as usize);
             assert!(text.contains(&format!("\x1b[{h};1H")));

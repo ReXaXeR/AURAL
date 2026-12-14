@@ -1,4 +1,4 @@
-# Lyrics CLI
+# AURAL
 
 Сборка Windows x64 загружает runtime/AURAL.exe с резервным запуском runtime/electron.exe.
 Чтобы микшер Windows показывал AURAL, после распаковки Electron выполните из корня исходников
@@ -14,7 +14,7 @@ node branding/build.mjs runtime
 Для сборки используйте Electron 45.2.2 для Windows x64, распакуйте
 в runtime без resources/default_app.asar и скопируйте runtime/resources/app
 из исходников. В resources/app/bin добавьте двоичные зависимости из
-одноимённой папки готовой сборки. В lyrics-cli выполните следующие команды.
+одноимённой папки готовой сборки. В AURAL выполните следующие команды.
 
 ~~~powershell
 npm.cmd ci --ignore-scripts
@@ -25,7 +25,7 @@ cargo test --manifest-path src-tauri/Cargo.toml --release --locked
 node --test ../runtime/resources/app/tests/*.test.js
 ~~~
 
-Скопируйте lyrics-cli.exe и WebView2Loader.dll из src-tauri/target/release
+Скопируйте AURAL.exe и WebView2Loader.dll из src-tauri/target/release
 на один уровень с runtime. В корне с установленным Edge и Python
 можно выполнить npm.cmd install --prefix browser-test playwright-core,
 затем python importcheck.py и node browser-test/zones.cjs.

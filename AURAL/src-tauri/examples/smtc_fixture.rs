@@ -132,7 +132,7 @@ fn main() -> Result<()> {
 fn run() -> Result<()> {
     let light = std::env::args().any(|arg| arg == "--light");
     unsafe {
-        SetCurrentProcessExplicitAppUserModelID(w!("lyrics-cli.M0Fixture"))?;
+        SetCurrentProcessExplicitAppUserModelID(w!("AURAL.M0Fixture"))?;
     }
     let instance = HINSTANCE(unsafe { GetModuleHandleW(PCWSTR::null())? }.0);
     let background =

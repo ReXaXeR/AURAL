@@ -11,7 +11,7 @@ use super::{lrc, normalize};
 const MAX_BODY: usize = 2 * 1024 * 1024;
 const MAX_RESULTS: usize = 25;
 const LOOKUP_TIMEOUT: Duration = Duration::from_secs(6);
-const USER_AGENT: &str = concat!("lyrics-cli/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("AURAL/", env!("CARGO_PKG_VERSION"));
 
 #[derive(Debug, Clone)]
 pub struct TrackQuery {

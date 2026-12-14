@@ -4,7 +4,7 @@ const browser=await chromium.launch({channel:'msedge',headless:true});
 try{
 const p=await browser.newPage({viewport:{width:1280,height:720}});
 p.setDefaultTimeout(4000);p.on('pageerror',e=>console.log(e.message));
-await p.route('http://127.0.0.1:14567/**',r=>r.fulfill({contentType:r.request().url().endsWith('.js')?'text/javascript':r.request().url().endsWith('.css')?'text/css':'text/html',path:'lyrics-cli-0.1.0/dist'+new URL(r.request().url()).pathname}));
+await p.route('http://127.0.0.1:14567/**',r=>r.fulfill({contentType:r.request().url().endsWith('.js')?'text/javascript':r.request().url().endsWith('.css')?'text/css':'text/html',path:'AURAL-0.1.0/dist'+new URL(r.request().url()).pathname}));
 await p.addInitScript(()=>{window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async name=>name==='subscribe_overlay'?{visibility:'Editing',windowGeneration:1,protocolVersion:1,seq:1,renderer:'canvas2d',opacity:1,scale:1,showRecord:false}:null};});
 await p.goto('http://127.0.0.1:14567/overlay.html');
 const zone=p.locator('.zone');await zone.first().waitFor();

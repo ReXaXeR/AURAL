@@ -55,7 +55,7 @@ input[type=checkbox].switch:checked{background:var(--accent)}
 .sticker{width:36%;aspect-ratio:1;border:5px solid #141320;border-radius:100%;background:#c0a4ff;display:grid;place-items:center;position:relative;color:#181124}
 .sticker svg{width:44%;height:34%;position:absolute;top:10%}
 .sticker i{width:10%;aspect-ratio:1;background:#13121b;border-radius:100%}
-.sticker:after{content:'LYRICS / CLI';position:absolute;bottom:21%;font:700 clamp(8px,1.1vw,12px) Consolas,monospace;letter-spacing:.07em}
+.sticker:after{content:'AURAL';position:absolute;bottom:21%;font:700 clamp(8px,1.1vw,12px) Consolas,monospace;letter-spacing:.07em}
 #tracks{overflow:auto;scrollbar-color:#635982 transparent}
 .item{min-height:61px;padding:11px 16px;border-bottom:1px solid #343440;gap:13px}
 .item:hover{background:#2b2934}

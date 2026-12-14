@@ -12,7 +12,7 @@ for(const version of Resource.VersionInfo.fromEntries(resources.entries)){
   }
   version.outputToResourceEntries(resources.entries);
 }
-const icon=Data.IconFile.from(fs.readFileSync(new URL('../lyrics-cli/src-tauri/icons/icon.ico',import.meta.url)));
+const icon=Data.IconFile.from(fs.readFileSync(new URL('../AURAL/src-tauri/icons/icon.ico',import.meta.url)));
 const group=Resource.IconGroupEntry.fromEntries(resources.entries)[0];
 if(group)Resource.IconGroupEntry.replaceIconsForResource(resources.entries,group.id,group.lang,icon.icons.map(i=>i.data));
 resources.outputResource(exe);

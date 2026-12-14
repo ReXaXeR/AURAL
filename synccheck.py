@@ -18,7 +18,7 @@ tracks={k:dict(id=k,title='Test '+k,artist='Band',duration=60,file=str(audio),so
 p=subprocess.Popen([sandbox/'electron.exe'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=open(base/'stderr.log','wb'),env=dict(os.environ,LBX_CLI=pipe,LBX_DATA=str(data)),creationflags=subprocess.CREATE_NO_WINDOW)
 for i in range(100):
  try:
-  conn=open('\\\\.\\pipe\\lyrics-cli-'+pipe,'r+b',buffering=0);break
+  conn=open('\\\\.\\pipe\\AURAL-'+pipe,'r+b',buffering=0);break
  except OSError: time.sleep(.1)
 q=queue.Queue()
 def read():

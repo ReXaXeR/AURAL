@@ -761,7 +761,7 @@ mod transfer_tests {
             t.aumid = name.into();
             assert_eq!(external(&t, Instant::now()).unwrap()["service"], service);
         }
-        t.aumid = "Lyrics CLI".into();
+        t.aumid = "AURAL".into();
         assert!(external(&t, Instant::now()).is_none());
         t.aumid = "Spotify".into();
         t.metadata.artist.clear();

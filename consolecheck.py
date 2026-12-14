@@ -7,8 +7,8 @@ audio=profile/'Композитор - Тишина.wav'
 with wave.open(str(audio),'wb') as f:
  f.setparams((1,2,44100,0,'NONE','NONE'))
  f.writeframes(b'\0\0'*44100*64)
-(profile/'lyrics-cli').mkdir()
-(profile/'lyrics-cli/attachments.json').write_text(json.dumps({'композитор\x1fтишина':{'source':'file','lrc':'[00:00.00]Проверка текста\n[00:04.00]Вторая строка\n[00:09.00]Завершение'}}),'utf8')
+(profile/'AURAL').mkdir()
+(profile/'AURAL/attachments.json').write_text(json.dumps({'композитор\x1fтишина':{'source':'file','lrc':'[00:00.00]Проверка текста\n[00:04.00]Вторая строка\n[00:09.00]Завершение'}}),'utf8')
 env=dict(os.environ,LOCALAPPDATA=str(profile),APPDATA=str(profile),WEBVIEW2_USER_DATA_FOLDER=str(profile/'wv'))
 log=open(base/('console'+sys.argv[1]+'.log'),'w',encoding='utf8')
 def info(*x):
@@ -19,7 +19,7 @@ class Coord(c.Structure):_fields_=[('x',c.c_short),('y',c.c_short)]
 class Screen(c.Structure):_fields_=[('size',Coord),('cursor',Coord),('attr',w.WORD),('rect',w.SMALL_RECT),('max',Coord)]
 class Record(c.Structure):_fields_=[('type',w.WORD),('pad',w.WORD),('down',w.BOOL),('repeat',w.WORD),('vk',w.WORD),('sc',w.WORD),('char',w.WCHAR),('state',w.DWORD)]
 startup=sub.STARTUPINFO();startup.dwFlags=sub.STARTF_USESHOWWINDOW;startup.wShowWindow=0
-p=sub.Popen([str(base/'lyrics-cli.exe')],cwd=base,env=env,startupinfo=startup,creationflags=sub.CREATE_NO_WINDOW)
+p=sub.Popen([str(base/'AURAL.exe')],cwd=base,env=env,startupinfo=startup,creationflags=sub.CREATE_NO_WINDOW)
 k.FreeConsole()
 for t in range(120):
  if k.AttachConsole(p.pid):break
@@ -69,7 +69,7 @@ def overlay(expected):
  u=c.WinDLL('user32')
  u.FindWindowW.restype=w.HWND
  for _ in range(24):
-  h=u.FindWindowW(None,'lyrics-cli · Оверлей')
+  h=u.FindWindowW(None,'AURAL · Оверлей')
   owner=w.DWORD()
   if h:
    u.GetWindowThreadProcessId(w.HWND(h),c.byref(owner))
@@ -94,7 +94,7 @@ try:
    info('actual',width,height)
    snap=read()
    info('resize',snap[:220],snap[-410:])
-   assert '0   LYRICS / CLI' in snap and 'top=0' in snap
+   assert '0   AURAL' in snap and 'top=0' in snap
    assert '─'*width in snap and str(height-1)+'   F1' in snap
   keys('t')
   check('ТЕМЫ')

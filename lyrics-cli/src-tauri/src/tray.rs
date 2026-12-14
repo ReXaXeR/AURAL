@@ -10,7 +10,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         app,
         &[
             &MenuItem::with_id(app, "toggle", "Показать/скрыть", true, None::<&str>)?,
-            &MenuItem::with_id(app, "settings", "Настройки", true, None::<&str>)?,
+            &MenuItem::with_id(app, "settings", "Настройки оверлея (F6)", true, None::<&str>)?,
             &MenuItem::with_id(
                 app,
                 "edit",

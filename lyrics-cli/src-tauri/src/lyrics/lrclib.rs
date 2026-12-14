@@ -195,6 +195,19 @@ pub struct LyricsCandidate {
     summary: MatchSummary,
 }
 
+impl LyricsCandidate {
+    pub(crate) fn label(&self) -> String {
+        format!(
+            "{} · {} · {:.0} с · {}",
+            self.summary.artist, self.summary.track, self.summary.duration_seconds, self.album
+        )
+    }
+
+    pub(crate) fn synced(&self) -> Option<&str> {
+        self.synced_lyrics.as_deref()
+    }
+}
+
 impl From<Record> for LyricsCandidate {
     fn from(record: Record) -> Self {
         let summary = MatchSummary::from(&record);
@@ -213,6 +226,22 @@ impl From<Record> for LyricsCandidate {
 pub struct ProbeResult {
     get: Result<Option<MatchSummary>, String>,
     search: Result<Vec<MatchSummary>, String>,
+}
+
+impl ProbeResult {
+    pub(crate) fn status(&self) -> String {
+        let get = match &self.get {
+            Ok(Some(_)) => "найдено",
+            Ok(None) => "нет",
+            Err(e) => e,
+        };
+        let search = self
+            .search
+            .as_ref()
+            .map(|v| v.len().to_string())
+            .unwrap_or_else(|e| e.clone());
+        format!("LRCLIB · точное совпадение: {get} · поиск: {search}")
+    }
 }
 
 pub struct Lrclib {

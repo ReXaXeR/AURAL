@@ -19,7 +19,7 @@ fn require(window: &WebviewWindow, expected: &str) -> Result<(), String> {
     }
 }
 
-async fn request<T>(
+pub(crate) async fn request<T>(
     services: &Services,
     message: impl FnOnce(Reply<T>) -> Message,
 ) -> Result<T, String> {

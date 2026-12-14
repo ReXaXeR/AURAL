@@ -28,6 +28,26 @@ use tokio::{
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 use windows::Win32::System::Console::AllocConsole;
 
+#[path = "console_settings.rs"]
+mod console_settings;
+use std::sync::atomic::{AtomicBool, Ordering};
+static OPEN_SETTINGS: AtomicBool = AtomicBool::new(false);
+
+pub fn open_settings(app: &AppHandle) {
+    use windows::Win32::{System::Console::GetConsoleWindow, UI::WindowsAndMessaging::*};
+    OPEN_SETTINGS.store(true, Ordering::Release);
+    if !app.state::<Player>().started.load(Ordering::Acquire) {
+        start(app.clone());
+    }
+    unsafe {
+        let hwnd = GetConsoleWindow();
+        if IsIconic(hwnd).as_bool() {
+            let _ = ShowWindow(hwnd, SW_RESTORE);
+        }
+        let _ = SetForegroundWindow(hwnd);
+    }
+}
+
 pub(crate) static TRAY: std::sync::OnceLock<mpsc::UnboundedSender<V>> = std::sync::OnceLock::new();
 
 pub fn taskbar_action(index: usize) {
@@ -380,6 +400,7 @@ struct Choice {
 const MODES: [&str; 3] = ["Тёмный", "Светлый", "Чёрный"];
 #[derive(Default)]
 struct Screen {
+    overlay: Option<console_settings::Menu>,
     themes: Themes,
     spectrum: Vec<[Palette; 3]>,
     preview: Option<Choice>,
@@ -558,6 +579,11 @@ impl Screen {
             y += 1;
             Ok(())
         };
+        if let Some(menu) = &self.overlay {
+            menu.draw(w, h, [mint, dim, white, ink, gold], line)?;
+            out.write_all(&buf)?;
+            return out.flush();
+        }
         let now = &self.now;
         let sample = &now["sample"];
         let playing = sample["playing"] == true;
@@ -670,7 +696,7 @@ impl Screen {
             "/ или F2    Поиск, ссылка или полный путь к файлу",
             "F3          Вставить из буфера, затем Enter",
             "F4          Spotify · вход или импорт архива",
-            "F5 / F6     Импорт в браузере / настройки текста",
+            "F5 / F6     Импорт в браузере / настройки оверлея",
             "F7 / F8     Настроить клавиши / обложка поверх окон",
             "F9 / F10    Темы / настройки в браузере",
             "Ctrl+Alt+↑↓ Громкость плеера ±5% из любой программы",
@@ -879,7 +905,7 @@ impl Screen {
         line(
             mint,
             ink,
-            "  F1 Помощь   F9 Темы   F4 Spotify   F5 Импорт   F10 Настройки   F6 Текст   F7 Бинды   F8 Обложка   Q Выход"
+            "  F1 Помощь   F9 Темы   F4 Spotify   F5 Импорт   F10 Настройки   F6 Оверлей   F7 Бинды   F8 Обложка   Q Выход"
                 .into(),
         )?;
         self.disc.render(&mut buf)?;
@@ -985,6 +1011,13 @@ fn ui(
                 }
             }
         }
+        if OPEN_SETTINGS.swap(false, Ordering::AcqRel) {
+            screen.overlay.get_or_insert_with(Default::default);
+            dirty = true;
+        }
+        if let Some(menu) = &mut screen.overlay {
+            dirty |= menu.poll(sender);
+        }
         // Windows may change the visible rectangle without a buffer resize event.
         let size = terminal::size()?;
         if viewport != size {
@@ -1021,6 +1054,16 @@ fn ui(
             }
             _ => continue,
         };
+        if let Some(menu) = &mut screen.overlay {
+            if menu.key(key.code, app) {
+                screen.overlay = None;
+            }
+            continue;
+        }
+        if key.code == Key::F(6) && !screen.recording {
+            screen.overlay = Some(Default::default());
+            continue;
+        }
         let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
         let mut value = String::new();
         let action = if let Some(i) = screen.bind_index {
@@ -1180,11 +1223,6 @@ fn ui(
                     "hotkeys"
                 }
                 Key::F(8) => "disc",
-                Key::F(6) => {
-                    let h = app.clone();
-                    let _ = app.run_on_main_thread(move || app::show_settings(&h));
-                    continue;
-                }
                 Key::Char('o') => {
                     let _ = sender.try_send(Message::Action(SettingsAction::Toggle, None));
                     continue;
@@ -1280,6 +1318,22 @@ mod record_tests {
         next["volume"] = json!(55);
         assert!(screen.receive(next));
     }
+    #[test]
+    fn overlay_menu_fits_minimum_size_and_replaces_disc() {
+        let mut screen = Screen::default();
+        screen.overlay = Some(Default::default());
+        let mut frame = Vec::new();
+        screen.draw_to((48, 15), &mut frame).unwrap();
+        let rendered = String::from_utf8(frame).unwrap();
+        assert!(rendered.contains("ОВЕРЛЕЙ"));
+        assert!(rendered.contains("F6  Плеер"));
+        assert!(screen.disc.geometry.is_none());
+        screen.overlay = None;
+        let mut player = Vec::new();
+        screen.draw_to((48, 15), &mut player).unwrap();
+        assert!(!String::from_utf8(player).unwrap().contains("F6  Плеер"));
+    }
+
     #[test]
     fn theme_preview_is_reversible_and_commit_uses_the_selected_mode() {
         let mut screen = Screen::default();

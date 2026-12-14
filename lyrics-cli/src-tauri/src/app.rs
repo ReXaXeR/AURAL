@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use tauri::ipc::Channel;
-use tauri::{AppHandle, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Manager, RunEvent, WindowEvent};
 use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::bridge::{self, BridgeState};
@@ -74,7 +74,6 @@ pub enum Message {
     },
     TrackQuery(Reply<TrackQuery>),
     SettingsClosed,
-    #[cfg(debug_assertions)]
     Inspect(Reply<SettingsSnapshot>),
     RefreshHost,
     BridgeError(String),
@@ -349,22 +348,7 @@ pub fn run() {
 }
 
 pub fn show_settings(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("settings") {
-        let _ = window.show();
-        let _ = window.set_focus();
-        return;
-    }
-    let result = WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("index.html".into()))
-        .title("lyrics-cli · Настройки")
-        .inner_size(700.0, 770.0)
-        .min_inner_size(470.0, 510.0)
-        .on_navigation(|url| win32_overlay::local_page(url, "/index.html"))
-        .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny)
-        .devtools(false)
-        .build();
-    if let Err(error) = result {
-        eprintln!("Could not open settings: {error}");
-    }
+    crate::player::open_settings(app);
 }
 
 impl Controller {
@@ -540,7 +524,6 @@ impl Controller {
                     .ok_or_else(|| "У текущей сессии нет названия трека".to_string());
                 let _ = reply.send(track);
             }
-            #[cfg(debug_assertions)]
             Message::Inspect(reply) => {
                 let snapshot = self.settings_snapshot();
                 let _ = reply.send(Ok(snapshot));

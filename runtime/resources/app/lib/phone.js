@@ -44,6 +44,7 @@ function limiter(n, max = 64) {
 }
 
 function createPhoneServer(ctx) {
+  const android=require('./aural-peer').create(ctx);
   // Isolated peer rehearsals must never advertise or bind a LAN interface.
   // route — адрес, через который компьютер выходит к роутеру (routeIp): он первый, если это адрес домашней сети
   let route = '';
@@ -245,6 +246,10 @@ function createPhoneServer(ctx) {
     res.gz = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
     const p = decodeURIComponent(u.pathname);
 
+    if(p==='/api/aural' && req.method==='POST' && ctx.sync){
+      try{return json(res,200,android.exchange(await body(req,32e6)));}
+      catch{return json(res,403,{error:'Проверьте код подключения'});}
+    }
     // ── Подключение телефона ──
     if (p === '/api/pair' && req.method === 'POST') {
       const { name } = (await body(req)) || {};
@@ -384,6 +389,7 @@ function createPhoneServer(ctx) {
   return {
     PORT,
     phoneFile, // готовый для айфона файл трека (для проверок и /api/prep)
+    androidCode: android.issue,
     start() {
       if (server) return;
       server = http.createServer((req, res) => handle(req, res).catch(e => { try { json(res, 500, { error: String(e.message || e) }); } catch { } }));

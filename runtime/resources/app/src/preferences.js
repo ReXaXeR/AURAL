@@ -119,6 +119,19 @@ function renderPreferences(){
   toggle('discord','Активность в Discord');field('discordId','Discord Client ID','text');
   toggle('phoneServer','Подключение телефона по локальной сети');
   hint((prefs.phone.urls||[]).join(' '));
+  btn('Связать с AURAL для Android',async()=>{
+    if(Object.keys(patch).length)throw Error('Сначала сохраните изменения');
+    const codes=await rpc('androidCode');
+    area.replaceChildren();
+    elem('p',area,'В одной сети Wi-Fi откройте на телефоне настройки → Синхронизация с ПК. Вставьте код из QR или введите строку вручную. Код действует 10 минут. Не передавайте его другим.');
+    for(const item of codes){
+      const img=elem('img',area);
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(item.svg);
+      img.width=206;img.alt='Код подключения AURAL';
+      const label=elem('p',area,item.code);label.style.userSelect='all';label.style.overflowWrap='anywhere';
+    }
+  });
+  const area=elem('div',f,null,'wide');
   for(const d of prefs.phone.devices)btn('Отвязать '+d.name,()=>{if(confirm('Отключить телефон?'))return action('disconnect',{id:d.id});});
   btn('Подключение Spotify',()=>$('spTab').click());
  }else if(category===6){

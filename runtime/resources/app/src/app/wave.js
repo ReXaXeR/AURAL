@@ -21,6 +21,19 @@ function waveExtend(n = 10) {
     // Подбор начинается заранее, поэтому учитываем и последние песни после текущей.
     const tail = Q.ids.slice(-10);
     const seeds = [...new Set(tail.reverse())].filter(id => T(id));
+    // Up to three personal seeds, retaining the closest queue context.
+    const used=new Set(Q.ids);
+    const candidates=(L.order||[]).map(id=>L.tracks[id]).filter(t=>t&&!t.parent&&!used.has(t.id)&&(t.plays||t.lastPlayed));
+    const score=t=>Math.log2(1+(t.plays||0))*3+(t.liked?2:0)+5/(1+Math.max(0,Date.now()-(t.lastPlayed||0))/864000000);
+    candidates.sort((a,b)=>score(b)-score(a));
+    const artists=new Set(),personal=[];
+    for(const t of candidates){
+      const artist=(t.artist||t.id).toLowerCase();
+      if(artists.has(artist))continue;
+      artists.add(artist);personal.push(t.id);
+      if(personal.length===3)break;
+    }
+    seeds.splice(10-personal.length,personal.length,...personal);
     if (!seeds.length) return false;
     const res = await lbx.waveMore({ seeds, excludeIds: [...new Set([...Q.ids, ...hist])], n });
     if (gen !== qGen || !waveOn() || tail.some((id, i) => Q.ids.at(-1 - i) !== id)) return false; // пока подбиралось, включили другой плейлист — в него не подмешиваем

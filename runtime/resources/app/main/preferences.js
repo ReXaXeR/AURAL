@@ -36,6 +36,17 @@ async function request(tab,name,a){
  }
  switch(name){
   case 'preferences':break;
+  case 'androidCode':{
+    const {phone}=require('./phone'),st=phone.status();
+    if(!st.on)throw Error('Включите подключение телефона и сохраните настройки');
+    st.urls=st.urls.filter(s=>/^http:\/\/(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(s));
+    if(!st.urls.length)throw Error('Подключитесь к домашней сети');
+    const key=phone.androidCode(),qr=require('../lib/qr');
+    return st.urls.map(url=>{
+      const code=url.replace('http://','')+'/'+key;
+      return {code,svg:qr.toSvg(qr.encode(code))};
+    });
+  }
   case 'configure':{
     const p=clean(a);
     if(a.downloadDir==='')p.downloadDir='';

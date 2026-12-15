@@ -232,6 +232,11 @@ window.lbxReady.then(() => {
     if(i<0)L.playlists.push(p);else L.playlists[i]=p;
     refresh();
   });
+  lbx.on('lib:remote',async()=>{
+    L=await lbx.getLibrary();
+    if(mode==='playlist')ids=L.playlists.find(p=>p.id===playlist)?.tracks||[];
+    refresh();
+  });
   lbx.on('terminal:in',msg=>run(msg).catch(e=>tell(errText(e))));
   lbx.on('dl:done',()=>{if(mode==='offline')refresh();});
   lbx.on('spotify:progress',p=>tell(p.text+' '+p.done+' / '+p.total));

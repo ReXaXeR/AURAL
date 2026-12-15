@@ -17,13 +17,17 @@ public class UpdateCheck {
           .put(asset("v10.0.0").put("draft",true)).put(asset("v4.1.0").put("prerelease",true));
         Release r=Release.find(releases,"0.2.1");
         require(r.version.equals("0.2.10"));
+        require(r.shouldNotify(true,true,"0.2.9"));
+        require(!r.shouldNotify(true,true,"0.2.10"));
+        require(!r.shouldNotify(true,false,""));
+        require(!r.shouldNotify(false,true,""));
         require(Release.find(releases,"0.2.10")==null);
         require(Release.find(new JSONArray(r.persist()),"0.2.1").url.equals(r.url));
         JSONObject altered=asset("v1.0.0");
         altered.getJSONArray("assets").getJSONObject(0).put("browser_download_url","https://example.org/file.apk");
         try{Release.find(new JSONArray().put(altered),"0.2.1");throw new AssertionError();}
         catch(SecurityException expected){}
-        System.out.println("Version, prerelease, cache and URL checks OK");
+        System.out.println("Version, notification, prerelease, cache and URL checks OK");
         if(args.length==0)return;
         Release live=Release.latest(args[0]);
         if(live==null){System.out.println("Already current");return;}

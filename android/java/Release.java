@@ -16,6 +16,9 @@ final class Release {
     private Release(String version,String link,String digest,long bytes){
         this.version=version;url=link;sha=digest;size=bytes;
     }
+    boolean shouldNotify(boolean enabled,boolean permitted,String previous){
+        return enabled&&permitted&&!version.equals(previous);
+    }
     String persist()throws JSONException{
         String tag=url.substring(url.lastIndexOf("/download/")+10,url.lastIndexOf('/'));
         JSONObject file=new JSONObject().put("name",APK).put("state","uploaded").put("size",size)

@@ -1,6 +1,7 @@
 package io.rexaxer.lyricscli;
 import android.app.*;
 import android.content.*;
+import android.content.pm.PackageManager;
 import android.os.*;
 import android.net.Uri;
 import android.webkit.*;
@@ -23,6 +24,7 @@ public class Main extends Activity {
  public void onCreate(Bundle saved){
     super.onCreate(saved);
     data=getSharedPreferences("songs",MODE_PRIVATE);
+    UpdateJob.schedule(this);
     updater=new Updater(this);
     web=new WebView(this);
     web.setBackgroundColor(Color.rgb(15,15,20));
@@ -30,6 +32,9 @@ public class Main extends Activity {
     WebSettings s=web.getSettings();
     s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);
     web.setWebViewClient(new WebViewClient(){
+        public void onPageFinished(WebView v,String url){
+            loaded=true;updater.refresh();showUpdateIntent();askNotifications();
+        }
         public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
     });
     web.addJavascriptInterface(new Bridge(),"Phone");
@@ -43,6 +48,43 @@ public class Main extends Activity {
     }
     setContentView(frame);
     web.loadUrl("file:///android_asset/index.html");
+ }
+ private boolean loaded;
+ void askNotifications(){
+    SharedPreferences prefs=UpdateJob.prefs(this);
+    if(Build.VERSION.SDK_INT>=33&&prefs.getBoolean("auto",true)&&!prefs.getBoolean("asked",false)
+       &&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
+        prefs.edit().putBoolean("asked",true).apply();
+        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},71);
+    }
+ }
+ void notificationSettings(){
+    Intent i;
+    if(getSystemService(NotificationManager.class).areNotificationsEnabled()){
+        i=new Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+          .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID,UpdateJob.CHANNEL);
+    }else i=new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+    startActivity(i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));
+ }
+ private void showUpdateIntent(){
+    if(!loaded||!UpdateJob.OPEN.equals(getIntent().getAction()))return;
+    getIntent().setAction(null);
+    updater.refresh();
+    web.evaluateJavascript("updateMenu()",null);
+ }
+ protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);showUpdateIntent();}
+ protected void onResume(){
+    super.onResume();
+    UpdateJob.visible=new java.lang.ref.WeakReference<>(updater);
+    if(loaded)updater.refresh();
+ }
+ protected void onPause(){
+    if(UpdateJob.visible.get()==updater)UpdateJob.visible.clear();
+    super.onPause();
+ }
+ public void onRequestPermissionsResult(int request,String[] permissions,int[] results){
+    super.onRequestPermissionsResult(request,permissions,results);
+    if(request==71)updater.refresh();
  }
  public void onBackPressed(){
     web.evaluateJavascript("back()",r->{if(!"true".equals(r))moveTaskToBack(true);});

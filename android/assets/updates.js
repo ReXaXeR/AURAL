@@ -24,7 +24,8 @@ function updateMenu(){
    (u.stage==='ready'?'<p class="muted">Сохраните изменения. Android запросит подтверждение и закроет плеер при установке. Если появится запрос, разрешите установку для AURAL.</p>'+choice('Установить обновление',"Phone.update('install')"):'')+
    (u.stage==='available'?choice('Скачать сейчас · '+size+' МБ',"Phone.update('download')"):'')+
    choice((u.auto?'● ':'○ ')+'Автообновление по Wi-Fi',"Phone.update('toggle')")+
-   '<p class="muted">Проверка при запуске и каждые 12 часов, пока приложение открыто. Автозагрузка только по безлимитному Wi-Fi. Вручную можно скачать через мобильную сеть.</p>'+
+   choice((u.notifications?'● Уведомления о версиях':'○ Разрешить уведомления'),"Phone.update('notifications')")+
+   '<p class="muted">При включённом автообновлении AURAL проверяет версии в фоне примерно каждые 12 часов. Загрузка APK начнётся при открытии приложения по безлимитному Wi-Fi. Вручную можно скачать через мобильную сеть.</p>'+
    (!busy?choice('Проверить сейчас',"Phone.update('check')"):'')+
    '<p class="muted">AURAL '+esc(u.version)+(u.last?'<br>Последняя проверка · '+new Date(u.last).toLocaleString('ru'):'')+'</p></div>')
 }

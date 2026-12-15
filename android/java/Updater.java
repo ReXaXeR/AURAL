@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.json.*;
 
 final class Updater {
-    private static final AtomicBoolean running=new AtomicBoolean();
+    static final AtomicBoolean running=new AtomicBoolean();
     private final Main activity;
     private final SharedPreferences prefs;
     private final PackageInfo installed;
@@ -31,6 +31,19 @@ final class Updater {
             else if(!running.get()){apk.delete();prefs.edit().remove("pending").apply();}
         }catch(Exception e){throw new IllegalStateException(e);}
     }
+    void refresh(){
+        if(!running.get()){
+            try{
+                Release next=Release.find(new JSONArray(prefs.getString("pending","[]")),installed.versionName);
+                if(next==null&&candidate!=null){candidate=null;stage="current";}
+                if(next!=null&&(candidate==null||!next.sha.equals(candidate.sha))){
+                    candidate=next;stage="available";error="";
+                }
+                UpdateJob.announce(activity,next);
+            }catch(Exception ignored){}
+        }
+        activity.emit("update",state());
+    }
     boolean wifi(){
         ConnectivityManager manager=activity.getSystemService(ConnectivityManager.class);
         NetworkCapabilities caps=manager.getNetworkCapabilities(manager.getActiveNetwork());
@@ -40,7 +53,7 @@ final class Updater {
         try{
             Release r=candidate;
             return new JSONObject().put("version",installed.versionName).put("auto",prefs.getBoolean("auto",true))
-                .put("last",prefs.getLong("last",0)).put("stage",stage).put("error",error)
+                .put("notifications",UpdateJob.allowed(activity)).put("last",prefs.getLong("last",0)).put("stage",stage).put("error",error)
                 .put("progress",progress).put("latest",r==null?"":r.version).put("bytes",r==null?0:r.size).toString();
         }catch(Exception e){return "{}";}
     }
@@ -52,10 +65,18 @@ final class Updater {
            !Arrays.equals(installed.signatures,next.signatures))throw new SecurityException();
     }
     void run(String action){
+        if("notifications".equals(action)){
+            activity.runOnUiThread(()->activity.notificationSettings());
+            return;
+        }
         if("toggle".equals(action)){
             prefs.edit().putBoolean("auto",!prefs.getBoolean("auto",true)).apply();
+            UpdateJob.schedule(activity);
             change(stage);
-            if(prefs.getBoolean("auto",true))run("auto");
+            if(prefs.getBoolean("auto",true)){
+                activity.runOnUiThread(()->activity.askNotifications());
+                run("auto");
+            }
             return;
         }
         boolean automatic="auto".equals(action);
@@ -73,7 +94,8 @@ final class Updater {
                     error="";change("checking");
                     prefs.edit().putLong("attempt",now).apply();
                     Release latest=Release.latest(installed.versionName);
-                    prefs.edit().putLong("last",now).putString("pending",latest==null?"[]":latest.persist()).apply();
+                    UpdateJob.persist(prefs,latest,now);
+                    UpdateJob.announce(activity,latest);
                     candidate=latest;
                     if(latest==null){apk.delete();change("current");return;}
                 }

@@ -49,6 +49,7 @@ function options(){
 function option(k){db[k]=k==='repeat'?(db[k]+1)%3:!db[k];options();save();if(view===3)render();toast(k==='repeat'?['Повтор выключен','Повтор трека','Повтор очереди'][db.repeat]:(k==='mix'?'Микс':'Волна')+(db[k]?' включена':' выключена'))}
 function settings(){
  sheet('НАСТРОЙКИ','<div class="bar">Звук<input type="range" value="'+db.volume+'" style="--progress:'+db.volume+'%" oninput="db.volume=+this.value;this.style.setProperty(\'--progress\',this.value+\'%\');options()" onchange="save()"></div>'+
+ choice('↻ Обновления · '+updates.version+(updates.latest?' → '+updates.latest:''),'updateMenu()')+
  choice('⇄ Синхронизация с ПК','pcSettings()')+choice('↓ Мой офлайн-микс','closeSheet();tab(8)')+
  choice('Фон · '+['Тёмный','Светлый','Чёрный'][db.mode],'db.mode=(db.mode+1)%3;theme();save();settings()')+
  choice('Тема · '+themes[db.theme],'themesMenu()')+choice('Загрузить аудиофайлы','closeSheet();Phone.pick(false)')+
@@ -148,6 +149,7 @@ by('find').onsubmit=e=>{
 }
 function remember(t){db.songs[t.id]=Object.assign({},t,db.songs[t.id])}
 function receive(tag,value){
+ if(tag==='update')return updateState(JSON.parse(value))
  if(tag==='library'||tag==='pcError')return finishPC(tag,value)
  if(tag.startsWith('mixfile:'))return gotMix(tag.slice(8),value)
  let [kind,id]=tag.split(':')

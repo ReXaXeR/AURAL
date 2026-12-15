@@ -65,6 +65,7 @@ footer svg{width:17px}
 @media(max-height:620px){section{margin:4px 14px}#disc{width:62px;height:62px}header{display:none}.controls{padding:0 4px 4px}#play{height:43px;width:43px}form{margin-bottom:0}}
 @media(max-height:460px){section,footer,.bar{display:none}.controls{position:absolute;right:5px;top:1px}.controls button:not(#play){display:none}form{margin-right:60px}}
 </style>
+<button id="newVersion" class="active" onclick="updateMenu()" hidden></button>
 <header><b>AU<strong>RAL</strong></b><span id="status">ГОТОВ</span><button data-icon="settings" onclick="settings()" aria-label="Настройки"></button></header>
 <section><div id="disc"></div><div class="grow"><h2 class="ell" id="title">Выберите трек</h2><div id="artist" class="ell muted">Очередь пуста</div><button id="caption" class="ell" onclick="tab(7)">Текст песни →</button></div></section>
 <div class="bar"><span id="elapsed">0:00</span><input id="seek" aria-label="Перемотка" type="range" min="0" max="100" value="0"><span id="total">0:00</span></div>
@@ -82,4 +83,4 @@ footer svg{width:17px}
 <footer><button id="wave" onclick="option('wave')"></button><button onclick="tab(7)">¶ Текст</button><button onclick="settings()" id="volume"></button></footer>
 <div id="mask" hidden onclick="if(event.target===this)closeSheet()"><div id="sheet"></div></div>
 <div id="toast" hidden></div>
-<script src="library.js"></script><script src="app.js"></script><script src="mobile.js"></script></html>
+<script src="library.js"></script><script src="app.js"></script><script src="updates.js"></script><script src="mobile.js"></script></html>

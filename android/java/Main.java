@@ -14,6 +14,7 @@ import java.security.*;
 
 public class Main extends Activity {
  WebView web;
+ Updater updater;
  SharedPreferences data;
  static String id(String url){
     try{return android.util.Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(url.getBytes(StandardCharsets.UTF_8)),11);}
@@ -22,6 +23,7 @@ public class Main extends Activity {
  public void onCreate(Bundle saved){
     super.onCreate(saved);
     data=getSharedPreferences("songs",MODE_PRIVATE);
+    updater=new Updater(this);
     web=new WebView(this);
     web.setBackgroundColor(Color.rgb(15,15,20));
     if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
@@ -49,6 +51,8 @@ public class Main extends Activity {
     runOnUiThread(()->{if(!isDestroyed())web.evaluateJavascript("receive("+JSONObject.quote(event)+","+JSONObject.quote(String.valueOf(value))+")",null);});
  }
  class Bridge {
+    @JavascriptInterface public String updates(){return updater.state();}
+    @JavascriptInterface public void update(String action){updater.run(action);}
     @JavascriptInterface public String read(){return data.getString("library","{}");}
     @JavascriptInterface public void write(String raw){data.edit().putString("library",raw).apply();}
     @JavascriptInterface public String pc(){
@@ -145,6 +149,7 @@ public class Main extends Activity {
  }
  protected void onActivityResult(int request,int resultCode,Intent intent){
     super.onActivityResult(request,resultCode,intent);
+    if(request==70){updater.permissionResult();return;}
     if(resultCode!=RESULT_OK||intent==null)return;
     Engine.pool.execute(()->{
         try{
